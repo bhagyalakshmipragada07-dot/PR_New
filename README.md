@@ -60,7 +60,7 @@ npm ci
 npm start
 ```
 
-In development the sign-in screen has demo buttons for two customers (password `Demo@12345`):
+In development two demo customers are seeded (password `Demo@12345`):
 `customer@demo.multimart` (approved) and `pending@demo.multimart` (waiting for approval).
 
 ### Android

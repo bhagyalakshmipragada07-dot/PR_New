@@ -2,7 +2,6 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { environment } from '../../environments/environment';
 import { AuthService } from '../core/auth.service';
 import { IONIC } from '../core/ionic';
 import { StoreService } from '../core/store.service';
@@ -61,17 +60,6 @@ import { UiService } from '../core/ui.service';
         <div class="links">
           <ion-button fill="clear" routerLink="/register">New customer? Create an account</ion-button>
         </div>
-
-        @if (showDemo) {
-          <ion-card class="demo">
-            <ion-card-header><ion-card-subtitle>Demo customers (development only)</ion-card-subtitle></ion-card-header>
-            <ion-card-content>
-              @for (d of demoAccounts; track d.email) {
-                <ion-chip (click)="useDemo(d.email)">{{ d.label }}</ion-chip>
-              }
-            </ion-card-content>
-          </ion-card>
-        }
       </div>
     </ion-content>
   `,
@@ -85,20 +73,8 @@ export class LoginPage {
   readonly busy = signal(false);
   readonly store = inject(StoreService);
 
-  readonly showDemo = !environment.production;
-  readonly demoAccounts = [
-    { label: 'Approved customer', email: 'customer@demo.multimart' },
-    { label: 'Waiting customer', email: 'pending@demo.multimart' },
-  ];
-
   constructor() {
     this.store.reload();
-  }
-
-  useDemo(email: string): void {
-    this.login = email;
-    this.password = 'Demo@12345';
-    this.submit();
   }
 
   submit(): void {
