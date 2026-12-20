@@ -35,3 +35,49 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* ---------- MultiMart shared styles ---------- */
+.auth-wrap { max-width: 480px; margin: 0 auto; }
+.brand { text-align: center; padding: 32px 0 16px; }
+.brand ion-icon { font-size: 56px; color: var(--ion-color-primary); }
+.brand h1 { margin: 8px 0 4px; font-weight: 700; }
+.brand p, .hint { color: var(--ion-color-medium); }
+.form-list { margin-bottom: 16px; border-radius: 12px; }
+.links { display: flex; flex-direction: column; align-items: center; margin-top: 8px; }
+.demo ion-chip { cursor: pointer; }
+
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px; }
+.stat { background: var(--ion-color-light); border-radius: 12px; padding: 14px; cursor: default; }
+.stat.clickable { cursor: pointer; }
+.stat .value { font-size: 1.4rem; font-weight: 700; display: block; }
+.stat .label { font-size: 0.8rem; color: var(--ion-color-medium); }
+.stat.warn .value { color: var(--ion-color-warning-shade); }
+
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 12px; }
+.product-card { margin: 0; cursor: pointer; }
+.product-card img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--ion-color-light); }
+.product-card .name { font-weight: 600; font-size: 0.95rem; margin: 0 0 4px; }
+.product-card .price { color: var(--ion-color-primary); font-weight: 700; }
+
+.gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.gallery img { width: 100%; max-height: 320px; object-fit: contain; flex: 0 0 100%; scroll-snap-align: start; background: var(--ion-color-light); }
+.thumbs { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 16px; }
+.thumbs .thumb { position: relative; width: 84px; height: 84px; }
+.thumbs .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.thumbs .thumb ion-button { position: absolute; top: -8px; right: -8px; --padding-start: 4px; --padding-end: 4px; }
+
+.price-lg { font-size: 1.5rem; font-weight: 700; color: var(--ion-color-primary); }
+.qty { display: inline-flex; align-items: center; gap: 4px; }
+.qty span { min-width: 24px; text-align: center; font-weight: 600; }
+.stars ion-icon { color: var(--ion-color-warning); }
+.empty { text-align: center; padding: 48px 24px; color: var(--ion-color-medium); }
+.empty ion-icon { font-size: 48px; display: block; margin: 0 auto 8px; }
+.center { display: flex; justify-content: center; padding: 32px; }
+.steps { display: flex; justify-content: space-between; padding: 16px; gap: 4px; }
+.steps .step { flex: 1; text-align: center; font-size: 0.7rem; color: var(--ion-color-medium); }
+.steps .step .dot { width: 14px; height: 14px; border-radius: 50%; margin: 0 auto 4px; background: var(--ion-color-light-shade); }
+.steps .step.done { color: var(--ion-color-success); }
+.steps .step.done .dot { background: var(--ion-color-success); }
+.total-row { display: flex; justify-content: space-between; font-weight: 700; padding: 12px 16px; }
+.section-title { padding: 16px 16px 0; margin: 0; font-size: 1rem; font-weight: 600; }
+.muted { color: var(--ion-color-medium); }

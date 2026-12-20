@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MultiMart.Api.Tests/MultiMart.Api.Tests.csproj" />
+  <Project Path="MultiMart.Api/MultiMart.Api.csproj" />
+</Solution>

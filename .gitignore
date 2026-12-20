@@ -483,3 +483,9 @@ $RECYCLE.BIN/
 
 # Keep the mobile app's icon folder (the 'Icon' rule above matches it on Windows)
 !mobile-app/src/assets/icon/
+
+# MultiMart: uploaded product images and local databases
+backend/MultiMart.Api/uploads/
+*.db
+*.db-shm
+*.db-wal

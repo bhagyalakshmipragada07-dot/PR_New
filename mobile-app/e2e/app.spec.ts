@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('visits the app root url', async ({ page }) => {
+test('shows the MultiMart login screen', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('ion-title').first()).toContainText('My Tasks');
+  await expect(page.getByRole('heading', { name: 'MultiMart' })).toBeVisible();
 });
