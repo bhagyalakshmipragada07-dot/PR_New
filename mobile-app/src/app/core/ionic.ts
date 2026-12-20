@@ -71,10 +71,13 @@ import {
   refreshOutline,
   removeOutline,
   settingsOutline,
+  shirtOutline,
   star,
   starOutline,
   storefrontOutline,
+  timeOutline,
   trashOutline,
+  videocamOutline,
   walletOutline,
 } from 'ionicons/icons';
 
@@ -153,10 +156,13 @@ export function registerIcons(): void {
     refreshOutline,
     removeOutline,
     settingsOutline,
+    shirtOutline,
     star,
     starOutline,
     storefrontOutline,
+    timeOutline,
     trashOutline,
+    videocamOutline,
     walletOutline,
   });
 }

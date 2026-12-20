@@ -1,6 +1,8 @@
-// Types mirroring the MultiMart .NET API responses.
+// Types mirroring the clothing store .NET API responses.
 
-export type UserRole = 'SuperAdmin' | 'BusinessAdmin' | 'Customer';
+export type UserRole = 'BusinessAdmin' | 'Customer';
+export type ApprovalStatus = 'Pending' | 'Approved' | 'Rejected';
+export type MediaType = 'Image' | 'Video';
 export type BusinessStatus = 'Pending' | 'Active' | 'Rejected' | 'Suspended';
 export type OrderStatus = 'Pending' | 'Confirmed' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 export type PaymentMethod = 'CashOnDelivery';
@@ -15,6 +17,8 @@ export interface User {
   businessId?: number | null;
   businessName?: string | null;
   businessStatus?: BusinessStatus | null;
+  approvalStatus: ApprovalStatus;
+  username?: string | null;
 }
 
 export interface AuthResponse {
@@ -56,13 +60,23 @@ export interface ProductSummary {
   categoryId?: number | null;
   categoryName?: string | null;
   imageUrl?: string | null;
+  hasVideo: boolean;
+  brand?: string | null;
   rating?: number | null;
   reviewCount: number;
 }
 
-export interface ProductImage {
+export interface ProductMedia {
   id: number;
   url: string;
+  type: MediaType;
+}
+
+export interface ClothingDetails {
+  brand?: string | null;
+  sizes?: string | null;
+  colors?: string | null;
+  material?: string | null;
 }
 
 export interface Review {
@@ -73,9 +87,9 @@ export interface Review {
   createdAt: string;
 }
 
-export interface ProductDetail extends Omit<ProductSummary, 'imageUrl'> {
+export interface ProductDetail extends Omit<ProductSummary, 'imageUrl' | 'hasVideo'>, ClothingDetails {
   description?: string | null;
-  images: ProductImage[];
+  media: ProductMedia[];
   reviews: Review[];
 }
 
@@ -145,7 +159,7 @@ export interface MyBusiness {
   createdAt: string;
 }
 
-export interface AdminProduct {
+export interface AdminProduct extends ClothingDetails {
   id: number;
   name: string;
   description?: string | null;
@@ -154,7 +168,7 @@ export interface AdminProduct {
   isActive: boolean;
   categoryId?: number | null;
   categoryName?: string | null;
-  images: ProductImage[];
+  media: ProductMedia[];
   createdAt: string;
 }
 
@@ -169,6 +183,7 @@ export interface AdminDashboard {
   totalOrders: number;
   pendingOrders: number;
   totalCustomers: number;
+  pendingCustomers: number;
   totalProducts: number;
   lowStockProducts: number;
   bestSellers: BestSeller[];
@@ -179,9 +194,11 @@ export interface AdminCustomer {
   name: string;
   email: string;
   phone?: string | null;
+  approvalStatus: ApprovalStatus;
+  isActive: boolean;
+  registeredAt: string;
   orderCount: number;
   totalSpent: number;
-  lastOrderAt: string;
 }
 
 export interface SalesReport {
@@ -193,58 +210,4 @@ export interface SalesReport {
   deliveredSales: number;
   daily: { date: string; orders: number; sales: number }[];
   topProducts: BestSeller[];
-}
-
-// Super Admin
-export interface PlatformDashboard {
-  totalBusinesses: number;
-  activeBusinesses: number;
-  pendingBusinesses: number;
-  suspendedBusinesses: number;
-  totalCustomers: number;
-  totalOrders: number;
-  totalSales: number;
-}
-
-export interface BusinessRow {
-  id: number;
-  name: string;
-  category?: string | null;
-  status: BusinessStatus;
-  statusReason?: string | null;
-  createdAt: string;
-  ownerId: number;
-  ownerName: string;
-  ownerEmail: string;
-  ownerPhone?: string | null;
-  ownerIsActive: boolean;
-}
-
-export interface BusinessDetail {
-  business: BusinessRow;
-  description?: string | null;
-  phone?: string | null;
-  address?: string | null;
-  performance: { products: number; orders: number; deliveredOrders: number; sales: number; customers: number };
-}
-
-export interface PlatformUser {
-  id: number;
-  name: string;
-  email: string;
-  phone?: string | null;
-  role: UserRole;
-  isActive: boolean;
-  createdAt: string;
-  orderCount: number;
-}
-
-export interface AuditLog {
-  id: number;
-  userId?: number | null;
-  userEmail?: string | null;
-  businessId?: number | null;
-  action: string;
-  details?: string | null;
-  createdAt: string;
 }

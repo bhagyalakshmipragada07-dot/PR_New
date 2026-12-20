@@ -27,6 +27,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.ToTable("users");
             e.HasIndex(u => u.Email).IsUnique();
+            e.HasIndex(u => u.Username).IsUnique();
+            e.HasIndex(u => new { u.Role, u.ApprovalStatus });
+            e.Property(u => u.Username).HasMaxLength(60);
             e.Property(u => u.Name).HasMaxLength(120);
             e.Property(u => u.Email).HasMaxLength(200);
             e.Property(u => u.Phone).HasMaxLength(30);
@@ -75,6 +78,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(p => p.Name).HasMaxLength(200);
             e.Property(p => p.Description).HasMaxLength(2000);
             e.Property(p => p.Price).HasPrecision(12, 2);
+            e.Property(p => p.Brand).HasMaxLength(100);
+            e.Property(p => p.Sizes).HasMaxLength(200);
+            e.Property(p => p.Colors).HasMaxLength(200);
+            e.Property(p => p.Material).HasMaxLength(100);
             e.HasIndex(p => new { p.BusinessId, p.IsActive });
             e.HasOne(p => p.Category).WithMany().HasForeignKey(p => p.CategoryId)
                 .OnDelete(DeleteBehavior.SetNull);

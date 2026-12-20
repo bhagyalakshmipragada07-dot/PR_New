@@ -23,14 +23,18 @@ import { CustomerService } from './customer.service';
     <ion-content>
       @if (cart(); as c) {
         <ion-list>
-          <ion-list-header><ion-label>Order from {{ c.businessName }}</ion-label></ion-list-header>
+          <ion-list-header
+            ><ion-label>Order from {{ c.businessName }}</ion-label></ion-list-header
+          >
           @for (item of c.items; track item.id) {
             <ion-item>
               <ion-label>{{ item.quantity }} × {{ item.productName }}</ion-label>
               <ion-note slot="end">{{ item.lineTotal | money }}</ion-note>
             </ion-item>
           }
-          <div class="total-row"><span>Total</span><span>{{ c.subtotal | money }}</span></div>
+          <div class="total-row">
+            <span>Total</span><span>{{ c.subtotal | money }}</span>
+          </div>
         </ion-list>
 
         <ion-list>
@@ -45,11 +49,18 @@ import { CustomerService } from './customer.service';
             @for (a of addresses(); track a.id) {
               <ion-item>
                 <ion-radio [value]="a.id" labelPlacement="end" justify="start">
-                  <strong>{{ a.label }}</strong> — {{ a.line1 }}@if (a.city) {, {{ a.city }} }
+                  <strong>{{ a.label }}</strong> — {{ a.line1 }}
+                  @if (a.city) {
+                    , {{ a.city }}
+                  }
                 </ion-radio>
               </ion-item>
             } @empty {
-              @if (!showForm()) { <ion-item lines="none"><ion-label class="muted">Add a delivery address to continue.</ion-label></ion-item> }
+              @if (!showForm()) {
+                <ion-item lines="none"
+                  ><ion-label class="muted">Add a delivery address to continue.</ion-label></ion-item
+                >
+              }
             }
           </ion-radio-group>
         </ion-list>
@@ -58,7 +69,10 @@ import { CustomerService } from './customer.service';
           <ion-list-header><ion-label>Payment</ion-label></ion-list-header>
           <ion-item>
             <ion-icon name="wallet-outline" slot="start"></ion-icon>
-            <ion-label>Cash on Delivery<p>Pay when your order arrives.</p></ion-label>
+            <ion-label
+              >Cash on Delivery
+              <p>Pay when your order arrives.</p></ion-label
+            >
             <ion-icon name="checkmark-circle-outline" color="success" slot="end"></ion-icon>
           </ion-item>
         </ion-list>

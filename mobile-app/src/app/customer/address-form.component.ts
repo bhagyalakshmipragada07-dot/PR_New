@@ -14,13 +14,49 @@ import { CustomerService } from './customer.service';
   template: `
     <form (ngSubmit)="save()" #f="ngForm">
       <ion-list lines="full">
-        <ion-item><ion-input label="Label (Home, Work…)" labelPlacement="stacked" name="label" [(ngModel)]="form.label" required></ion-input></ion-item>
-        <ion-item><ion-input label="Address" labelPlacement="stacked" name="line1" [(ngModel)]="form.line1" required minlength="3"></ion-input></ion-item>
-        <ion-item><ion-input label="City" labelPlacement="stacked" name="city" [(ngModel)]="form.city"></ion-input></ion-item>
-        <ion-item><ion-input label="Postal code" labelPlacement="stacked" name="postalCode" [(ngModel)]="form.postalCode"></ion-input></ion-item>
-        <ion-item><ion-input label="Phone" labelPlacement="stacked" type="tel" name="phone" [(ngModel)]="form.phone"></ion-input></ion-item>
+        <ion-item
+          ><ion-input
+            label="Label (Home, Work…)"
+            labelPlacement="stacked"
+            name="label"
+            [(ngModel)]="form.label"
+            required
+          ></ion-input
+        ></ion-item>
+        <ion-item
+          ><ion-input
+            label="Address"
+            labelPlacement="stacked"
+            name="line1"
+            [(ngModel)]="form.line1"
+            required
+            minlength="3"
+          ></ion-input
+        ></ion-item>
+        <ion-item
+          ><ion-input label="City" labelPlacement="stacked" name="city" [(ngModel)]="form.city"></ion-input
+        ></ion-item>
+        <ion-item
+          ><ion-input
+            label="Postal code"
+            labelPlacement="stacked"
+            name="postalCode"
+            [(ngModel)]="form.postalCode"
+          ></ion-input
+        ></ion-item>
+        <ion-item
+          ><ion-input
+            label="Phone"
+            labelPlacement="stacked"
+            type="tel"
+            name="phone"
+            [(ngModel)]="form.phone"
+          ></ion-input
+        ></ion-item>
       </ion-list>
-      <ion-button expand="block" type="submit" class="ion-margin" [disabled]="busy() || !f.valid">Save address</ion-button>
+      <ion-button expand="block" type="submit" class="ion-margin" [disabled]="busy() || !f.valid"
+        >Save address</ion-button
+      >
     </form>
   `,
 })
@@ -36,7 +72,13 @@ export class AddressFormComponent {
     this.busy.set(true);
     const f = this.form;
     this.customer
-      .addAddress({ label: f.label, line1: f.line1, city: f.city || null, postalCode: f.postalCode || null, phone: f.phone || null })
+      .addAddress({
+        label: f.label,
+        line1: f.line1,
+        city: f.city || null,
+        postalCode: f.postalCode || null,
+        phone: f.phone || null,
+      })
       .subscribe({
         next: (address) => {
           this.busy.set(false);

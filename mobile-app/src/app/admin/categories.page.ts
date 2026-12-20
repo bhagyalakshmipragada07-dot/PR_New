@@ -17,7 +17,9 @@ import { AdminService } from './admin.service';
       </ion-toolbar>
     </ion-header>
     <ion-content>
-      <p class="ion-padding-horizontal muted">Deleting a category keeps its products; they just become uncategorized.</p>
+      <p class="ion-padding-horizontal muted">
+        Deleting a category keeps its products; they just become uncategorized.
+      </p>
       <app-category-list [api]="api"></app-category-list>
     </ion-content>
   `,

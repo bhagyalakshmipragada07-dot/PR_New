@@ -28,17 +28,33 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Storage:UploadsPath", Path.Combine(_dir, "uploads"));
         builder.UseSetting("RateLimiting:AuthPerMinute", "1000");
         builder.UseSetting("Seed:DemoData", "true");
+        builder.UseSetting("Seed:StoreAdminUsername", Demo.AdminUsername);
+        builder.UseSetting("Seed:StoreAdminEmail", Demo.StoreAdmin);
+        builder.UseSetting("Seed:StoreAdminPassword", Demo.AdminPassword);
     }
 
-    public async Task<HttpClient> LoginAsync(string email, string password = Password)
+    public async Task<HttpClient> LoginAsync(string login, string password = Password)
     {
         var client = CreateClient();
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password });
+        var response = await client.PostAsJsonAsync("/api/auth/login", new { login, password });
         response.EnsureSuccessStatusCode();
         var auth = await response.Content.ReadFromJsonAsync<JsonElement>(Json);
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", auth.GetProperty("accessToken").GetString());
         return client;
+    }
+
+    public Task<HttpClient> LoginAdminAsync() => LoginAsync(Demo.AdminUsername, Demo.AdminPassword);
+
+    /// <summary>Registers a new customer and has the store admin approve them.</summary>
+    public async Task<HttpClient> RegisterApprovedCustomerAsync(string email, string password = "Password123")
+    {
+        var reg = await CreateClient().PostAsJsonAsync("/api/auth/register", new { name = "Test Shopper", email, password });
+        reg.EnsureSuccessStatusCode();
+        var id = (await reg.JsonAsync()).GetProperty("user").GetProperty("id").GetInt32();
+        var admin = await LoginAdminAsync();
+        (await admin.PostAsync($"/api/admin/customers/{id}/approve", null)).EnsureSuccessStatusCode();
+        return await LoginAsync(email, password);
     }
 
     protected override void Dispose(bool disposing)
@@ -50,10 +66,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
 public static class Demo
 {
-    public const string SuperAdmin = "superadmin@demo.multimart";
-    public const string ClothingAdmin = "clothing@demo.multimart";
-    public const string GroceryAdmin = "grocery@demo.multimart";
-    public const string BeautyAdmin = "beauty@demo.multimart"; // business is Pending
+    public const string StoreAdmin = "admin@test.store";
+    public const string AdminUsername = "testadmin";
+    public const string AdminPassword = "Admin@Test123";
+    public const string PendingCustomer = "pending@demo.multimart";
     public const string Customer = "customer@demo.multimart";
 }
 

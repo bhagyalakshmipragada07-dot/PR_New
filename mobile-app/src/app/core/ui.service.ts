@@ -31,7 +31,10 @@ export class UiService {
   }
 
   /** Asks for a single text or number value. Resolves to null when cancelled. */
-  async prompt(header: string, options: { label: string; value?: string; type?: 'text' | 'number'; message?: string }): Promise<string | null> {
+  async prompt(
+    header: string,
+    options: { label: string; value?: string; type?: 'text' | 'number'; message?: string },
+  ): Promise<string | null> {
     const alert = await this.alerts.create({
       header,
       message: options.message,
@@ -50,7 +53,7 @@ export class UiService {
 /** Turns an API error (RFC 7807 problem details) into a readable message. */
 export function errorMessage(err: unknown): string {
   const http = err as HttpErrorResponse;
-  if (http?.status === 0) return 'Cannot reach the server. Check that the MultiMart API is running.';
+  if (http?.status === 0) return 'Cannot reach the server. Check that the store API is running.';
   const body = http?.error as { detail?: string; title?: string; errors?: Record<string, string[]> } | null;
   if (body?.errors) {
     const first = Object.values(body.errors)[0]?.[0];

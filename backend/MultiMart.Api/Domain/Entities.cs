@@ -1,10 +1,24 @@
 namespace MultiMart.Api.Domain;
 
+/// <summary>The clothing store has one admin account (BusinessAdmin) and any number of customers.</summary>
 public enum UserRole
 {
-    SuperAdmin = 1,
     BusinessAdmin = 2,
     Customer = 3,
+}
+
+/// <summary>New customers must be approved by the store admin before they can see products or order.</summary>
+public enum ApprovalStatus
+{
+    Pending = 0,
+    Approved = 1,
+    Rejected = 2,
+}
+
+public enum MediaType
+{
+    Image = 0,
+    Video = 1,
 }
 
 public enum BusinessStatus
@@ -49,10 +63,13 @@ public class User
     public int Id { get; set; }
     public required string Name { get; set; }
     public required string Email { get; set; }
+    /// <summary>Optional sign-in name (used by the store admin). Stored lower-case.</summary>
+    public string? Username { get; set; }
     public string? Phone { get; set; }
     public string PasswordHash { get; set; } = "";
     public UserRole Role { get; set; }
     public bool IsActive { get; set; } = true;
+    public ApprovalStatus ApprovalStatus { get; set; } = ApprovalStatus.Approved;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public Business? Business { get; set; }
@@ -113,9 +130,16 @@ public class Product : IBusinessOwned
     public string? Description { get; set; }
     public decimal Price { get; set; }
     public int Stock { get; set; }
+    public string? Brand { get; set; }
+    /// <summary>Comma-separated sizes, e.g. "S,M,L,XL".</summary>
+    public string? Sizes { get; set; }
+    /// <summary>Comma-separated colours, e.g. "Black,Navy".</summary>
+    public string? Colors { get; set; }
+    public string? Material { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    /// <summary>Pictures and videos of the product.</summary>
     public List<ProductImage> Images { get; set; } = [];
     public List<Review> Reviews { get; set; } = [];
 }
@@ -126,6 +150,7 @@ public class ProductImage
     public int ProductId { get; set; }
     public Product Product { get; set; } = null!;
     public required string ImageUrl { get; set; }
+    public MediaType Type { get; set; } = MediaType.Image;
 }
 
 public class Address

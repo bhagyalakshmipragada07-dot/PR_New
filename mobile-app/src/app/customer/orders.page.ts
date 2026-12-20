@@ -18,7 +18,9 @@ import { CustomerService } from './customer.service';
       <ion-toolbar color="primary"><ion-title>My Orders</ion-title></ion-toolbar>
     </ion-header>
     <ion-content>
-      <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+      <ion-refresher slot="fixed" (ionRefresh)="load($event)"
+        ><ion-refresher-content></ion-refresher-content
+      ></ion-refresher>
       @if (loading()) {
         <div class="center"><ion-spinner></ion-spinner></div>
       } @else {
@@ -28,7 +30,9 @@ import { CustomerService } from './customer.service';
               <ion-label>
                 <h2>Order #{{ o.id }} · {{ o.businessName }}</h2>
                 <p>{{ o.createdAt | date: 'medium' }} · {{ o.items.length }} item(s)</p>
-                <p><strong>{{ o.total | money }}</strong></p>
+                <p>
+                  <strong>{{ o.total | money }}</strong>
+                </p>
               </ion-label>
               <ion-badge slot="end" [color]="color(o.status)">{{ o.status }}</ion-badge>
             </ion-item>

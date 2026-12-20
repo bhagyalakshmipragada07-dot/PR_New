@@ -4,19 +4,9 @@ import type { Observable } from 'rxjs';
 import { tap } from 'rxjs';
 
 import { API } from '../core/api';
-import type {
-  Address,
-  BusinessSummary,
-  Cart,
-  NamedItem,
-  Order,
-  PagedResult,
-  ProductDetail,
-  ProductSummary,
-} from '../core/models';
+import type { Address, Cart, NamedItem, Order, PagedResult, ProductDetail, ProductSummary } from '../core/models';
 
 export interface ProductQuery {
-  businessId?: number;
   categoryId?: number | null;
   search?: string;
   page?: number;
@@ -31,29 +21,19 @@ function params(values: object): HttpParams {
   return p;
 }
 
-/** Browsing (public) plus the signed-in customer's cart, addresses, orders and reviews. */
+/** Browsing plus the signed-in customer's cart, addresses, orders and reviews. */
 @Injectable({ providedIn: 'root' })
 export class CustomerService {
   private readonly http = inject(HttpClient);
 
   readonly carts = signal<Cart[]>([]);
-  readonly cartCount = computed(() => this.carts().reduce((n, c) => n + c.items.reduce((m, i) => m + i.quantity, 0), 0));
+  readonly cartCount = computed(() =>
+    this.carts().reduce((n, c) => n + c.items.reduce((m, i) => m + i.quantity, 0), 0),
+  );
 
-  // Catalog
-  businessCategories(): Observable<NamedItem[]> {
-    return this.http.get<NamedItem[]>(`${API}/business-categories`);
-  }
-
-  businesses(search?: string, categoryId?: number | null): Observable<BusinessSummary[]> {
-    return this.http.get<BusinessSummary[]>(`${API}/businesses`, { params: params({ search, categoryId }) });
-  }
-
-  business(id: number): Observable<BusinessSummary> {
-    return this.http.get<BusinessSummary>(`${API}/businesses/${id}`);
-  }
-
-  categoriesOf(businessId: number): Observable<NamedItem[]> {
-    return this.http.get<NamedItem[]>(`${API}/businesses/${businessId}/categories`);
+  // Catalog (visible once the store admin has approved the customer)
+  categories(): Observable<NamedItem[]> {
+    return this.http.get<NamedItem[]>(`${API}/categories`);
   }
 
   products(query: ProductQuery): Observable<PagedResult<ProductSummary>> {

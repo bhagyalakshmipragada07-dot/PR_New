@@ -1,10 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { AuthService } from '../core/auth.service';
 import { MoneyPipe } from '../core/format';
 import { IONIC, completeRefresh } from '../core/ionic';
 import type { AdminDashboard } from '../core/models';
+import { StoreService } from '../core/store.service';
 import { UiService } from '../core/ui.service';
 
 import { AdminService } from './admin.service';
@@ -14,20 +14,45 @@ import { AdminService } from './admin.service';
   imports: [RouterLink, MoneyPipe, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary"><ion-title>{{ auth.user()?.businessName ?? 'Dashboard' }}</ion-title></ion-toolbar>
+      <ion-toolbar color="primary"
+        ><ion-title>{{ store.name() }} · Admin</ion-title></ion-toolbar
+      >
     </ion-header>
     <ion-content>
-      <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+      <ion-refresher slot="fixed" (ionRefresh)="load($event)"
+        ><ion-refresher-content></ion-refresher-content
+      ></ion-refresher>
       @if (data(); as d) {
         <div class="stats">
-          <div class="stat"><span class="value">{{ d.totalSales | money }}</span><span class="label">Total sales (delivered)</span></div>
-          <div class="stat clickable" routerLink="/admin/orders"><span class="value">{{ d.totalOrders }}</span><span class="label">Total orders</span></div>
-          <div class="stat clickable" [class.warn]="d.pendingOrders > 0" routerLink="/admin/orders" [queryParams]="{ status: 'Pending' }">
+          <div class="stat">
+            <span class="value">{{ d.totalSales | money }}</span><span class="label">Total sales (delivered)</span>
+          </div>
+          <div class="stat clickable" routerLink="/admin/orders">
+            <span class="value">{{ d.totalOrders }}</span><span class="label">Total orders</span>
+          </div>
+          <div
+            class="stat clickable"
+            [class.warn]="d.pendingOrders > 0"
+            routerLink="/admin/orders"
+            [queryParams]="{ status: 'Pending' }"
+          >
             <span class="value">{{ d.pendingOrders }}</span><span class="label">Pending orders</span>
           </div>
-          <div class="stat clickable" routerLink="/admin/more/customers"><span class="value">{{ d.totalCustomers }}</span><span class="label">Customers</span></div>
-          <div class="stat clickable" routerLink="/admin/products"><span class="value">{{ d.totalProducts }}</span><span class="label">Active products</span></div>
-          <div class="stat clickable" [class.warn]="d.lowStockProducts > 0" routerLink="/admin/products" [queryParams]="{ lowStock: true }">
+          <div class="stat clickable" [class.warn]="d.pendingCustomers > 0" routerLink="/admin/customers">
+            <span class="value">{{ d.pendingCustomers }}</span><span class="label">Customers waiting for approval</span>
+          </div>
+          <div class="stat clickable" routerLink="/admin/customers">
+            <span class="value">{{ d.totalCustomers }}</span><span class="label">Approved customers</span>
+          </div>
+          <div class="stat clickable" routerLink="/admin/products">
+            <span class="value">{{ d.totalProducts }}</span><span class="label">Active products</span>
+          </div>
+          <div
+            class="stat clickable"
+            [class.warn]="d.lowStockProducts > 0"
+            routerLink="/admin/products"
+            [queryParams]="{ lowStock: true }"
+          >
             <span class="value">{{ d.lowStockProducts }}</span><span class="label">Low stock (≤ 5)</span>
           </div>
         </div>
@@ -51,7 +76,7 @@ import { AdminService } from './admin.service';
   `,
 })
 export class AdminDashboardPage {
-  readonly auth = inject(AuthService);
+  readonly store = inject(StoreService);
   private readonly admin = inject(AdminService);
   private readonly ui = inject(UiService);
   readonly data = signal<AdminDashboard | null>(null);

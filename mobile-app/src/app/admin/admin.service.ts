@@ -11,7 +11,8 @@ import type {
   NamedItem,
   Order,
   OrderStatus,
-  ProductImage,
+  ApprovalStatus,
+  ProductMedia,
   SalesReport,
 } from '../core/models';
 
@@ -21,6 +22,10 @@ export interface ProductInput {
   price: number;
   stock: number;
   categoryId?: number | null;
+  brand?: string | null;
+  sizes?: string | null;
+  colors?: string | null;
+  material?: string | null;
   isActive: boolean;
 }
 
@@ -93,14 +98,15 @@ export class AdminService {
     return this.http.delete<void>(`${this.base}/products/${id}`);
   }
 
-  uploadImage(productId: number, file: File): Observable<ProductImage> {
+  /** Uploads a picture (JPG/PNG/WebP, 5 MB) or a video (MP4/MOV/WebM, 50 MB). */
+  uploadMedia(productId: number, file: File): Observable<ProductMedia> {
     const form = new FormData();
     form.append('file', file);
-    return this.http.post<ProductImage>(`${this.base}/products/${productId}/images`, form);
+    return this.http.post<ProductMedia>(`${this.base}/products/${productId}/media`, form);
   }
 
-  deleteImage(productId: number, imageId: number): Observable<void> {
-    return this.http.delete<void>(`${this.base}/products/${productId}/images/${imageId}`);
+  deleteMedia(productId: number, mediaId: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/products/${productId}/media/${mediaId}`);
   }
 
   orders(status?: OrderStatus | null): Observable<Order[]> {
@@ -116,8 +122,21 @@ export class AdminService {
     return this.http.patch<Order>(`${this.base}/orders/${id}`, { status });
   }
 
-  customers(): Observable<AdminCustomer[]> {
-    return this.http.get<AdminCustomer[]>(`${this.base}/customers`);
+  customers(status?: ApprovalStatus | null): Observable<AdminCustomer[]> {
+    const params = status ? new HttpParams().set('status', status) : undefined;
+    return this.http.get<AdminCustomer[]>(`${this.base}/customers`, { params });
+  }
+
+  approveCustomer(id: number): Observable<void> {
+    return this.http.post<void>(`${this.base}/customers/${id}/approve`, {});
+  }
+
+  rejectCustomer(id: number): Observable<void> {
+    return this.http.post<void>(`${this.base}/customers/${id}/reject`, {});
+  }
+
+  setCustomerActive(id: number, isActive: boolean): Observable<void> {
+    return this.http.patch<void>(`${this.base}/customers/${id}/status`, { isActive });
   }
 
   salesReport(from?: string, to?: string): Observable<SalesReport> {

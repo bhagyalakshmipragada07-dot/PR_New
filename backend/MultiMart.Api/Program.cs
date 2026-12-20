@@ -70,7 +70,6 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     });
 
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(Policies.SuperAdmin, p => p.RequireRole(Policies.SuperAdmin))
     .AddPolicy(Policies.BusinessAdmin, p => p.RequireRole(Policies.BusinessAdmin))
     .AddPolicy(Policies.Customer, p => p.RequireRole(Policies.Customer));
 
@@ -125,7 +124,6 @@ app.MapAuthEndpoints();
 app.MapCatalogEndpoints();
 app.MapCustomerEndpoints();
 app.MapAdminEndpoints();
-app.MapSuperAdminEndpoints();
 
 await DbInitializer.InitializeAsync(app.Services);
 app.Run();

@@ -19,20 +19,26 @@ import { AdminService } from './admin.service';
       <ion-toolbar>
         <ion-segment [scrollable]="true" [value]="filter()" (ionChange)="setFilter($event.detail.value)">
           @for (s of filters; track s) {
-            <ion-segment-button [value]="s"><ion-label>{{ s }}</ion-label></ion-segment-button>
+            <ion-segment-button [value]="s"
+              ><ion-label>{{ s }}</ion-label></ion-segment-button
+            >
           }
         </ion-segment>
       </ion-toolbar>
     </ion-header>
     <ion-content>
-      <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+      <ion-refresher slot="fixed" (ionRefresh)="load($event)"
+        ><ion-refresher-content></ion-refresher-content
+      ></ion-refresher>
       <ion-list>
         @for (o of orders(); track o.id) {
           <ion-item [routerLink]="['/admin/orders', o.id]" detail>
             <ion-label>
               <h2>#{{ o.id }} · {{ o.customer.name }}</h2>
               <p>{{ o.createdAt | date: 'medium' }} · {{ o.items.length }} item(s)</p>
-              <p><strong>{{ o.total | money }}</strong></p>
+              <p>
+                <strong>{{ o.total | money }}</strong>
+              </p>
             </ion-label>
             <ion-badge slot="end" [color]="color(o.status)">{{ o.status }}</ion-badge>
           </ion-item>

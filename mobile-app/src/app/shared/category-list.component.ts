@@ -45,23 +45,31 @@ export class CategoryListComponent implements OnInit {
   }
 
   reload(): void {
-    this.api().list().subscribe({ next: (c) => this.items.set(c), error: (e) => this.ui.error(e) });
+    this.api()
+      .list()
+      .subscribe({ next: (c) => this.items.set(c), error: (e) => this.ui.error(e) });
   }
 
   async add(): Promise<void> {
     const name = await this.ui.prompt('Add', { label: 'Name' });
     if (!name) return;
-    this.api().add(name).subscribe({ next: () => this.reload(), error: (e) => this.ui.error(e) });
+    this.api()
+      .add(name)
+      .subscribe({ next: () => this.reload(), error: (e) => this.ui.error(e) });
   }
 
   async rename(item: NamedItem): Promise<void> {
     const name = await this.ui.prompt('Rename', { label: 'Name', value: item.name });
     if (!name || name === item.name) return;
-    this.api().rename(item.id, name).subscribe({ next: () => this.reload(), error: (e) => this.ui.error(e) });
+    this.api()
+      .rename(item.id, name)
+      .subscribe({ next: () => this.reload(), error: (e) => this.ui.error(e) });
   }
 
   async remove(item: NamedItem): Promise<void> {
     if (!(await this.ui.confirm(`Delete "${item.name}"?`, '', 'Delete', true))) return;
-    this.api().remove(item.id).subscribe({ next: () => this.reload(), error: (e) => this.ui.error(e) });
+    this.api()
+      .remove(item.id)
+      .subscribe({ next: () => this.reload(), error: (e) => this.ui.error(e) });
   }
 }

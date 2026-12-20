@@ -26,16 +26,30 @@ import { AdminService } from './admin.service';
       </ion-toolbar>
     </ion-header>
     <ion-content>
-      <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+      <ion-refresher slot="fixed" (ionRefresh)="load($event)"
+        ><ion-refresher-content></ion-refresher-content
+      ></ion-refresher>
       <ion-list>
         @for (p of products(); track p.id) {
           <ion-item-sliding>
             <ion-item [routerLink]="['/admin/products', p.id]" detail>
-              <ion-thumbnail slot="start"><img [src]="img(p.images[0]?.url)" [alt]="p.name" /></ion-thumbnail>
+              <ion-thumbnail slot="start"><img [src]="img(firstImage(p))" [alt]="p.name" /></ion-thumbnail>
               <ion-label>
-                <h2>{{ p.name }} @if (!p.isActive) { <ion-badge color="medium">Hidden</ion-badge> }</h2>
-                <p>{{ p.price | money }}@if (p.categoryName) { · {{ p.categoryName }} }</p>
-                <p><ion-text [color]="p.stock <= 5 ? 'danger' : 'medium'">Stock: {{ p.stock }}</ion-text></p>
+                <h2>
+                  {{ p.name }}
+                  @if (!p.isActive) {
+                    <ion-badge color="medium">Hidden</ion-badge>
+                  }
+                </h2>
+                <p>
+                  {{ p.price | money }}
+                  @if (p.categoryName) {
+                    · {{ p.categoryName }}
+                  }
+                </p>
+                <p>
+                  <ion-text [color]="p.stock <= 5 ? 'danger' : 'medium'">Stock: {{ p.stock }}</ion-text>
+                </p>
               </ion-label>
             </ion-item>
             <ion-item-options side="end">
@@ -43,12 +57,17 @@ import { AdminService } from './admin.service';
             </ion-item-options>
           </ion-item-sliding>
         } @empty {
-          <div class="empty"><ion-icon name="cube-outline"></ion-icon>{{ lowOnly() ? 'No low-stock products.' : 'No products yet. Tap + to add one.' }}</div>
+          <div class="empty">
+            <ion-icon name="cube-outline"></ion-icon
+            >{{ lowOnly() ? 'No low-stock products.' : 'No products yet. Tap + to add one.' }}
+          </div>
         }
       </ion-list>
 
       <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-        <ion-fab-button routerLink="/admin/products/new" aria-label="Add product"><ion-icon name="add-outline"></ion-icon></ion-fab-button>
+        <ion-fab-button routerLink="/admin/products/new" aria-label="Add product"
+          ><ion-icon name="add-outline"></ion-icon
+        ></ion-fab-button>
       </ion-fab>
     </ion-content>
   `,
@@ -62,6 +81,10 @@ export class AdminProductsPage implements OnInit {
   readonly products = signal<AdminProduct[]>([]);
   readonly lowOnly = signal(false);
   readonly img = imageUrl;
+
+  firstImage(p: AdminProduct): string | undefined {
+    return p.media.find((m) => m.type === 'Image')?.url;
+  }
   private search = '';
 
   ngOnInit(): void {
@@ -96,7 +119,11 @@ export class AdminProductsPage implements OnInit {
   }
 
   async editStock(p: AdminProduct): Promise<void> {
-    const value = await this.ui.prompt(`Stock for ${p.name}`, { label: 'Quantity in stock', type: 'number', value: String(p.stock) });
+    const value = await this.ui.prompt(`Stock for ${p.name}`, {
+      label: 'Quantity in stock',
+      type: 'number',
+      value: String(p.stock),
+    });
     if (value === null) return;
     const stock = Number(value);
     if (!Number.isInteger(stock) || stock < 0) {

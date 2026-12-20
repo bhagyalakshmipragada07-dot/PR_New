@@ -19,17 +19,45 @@ import { UiService } from '../core/ui.service';
       <form (ngSubmit)="submit()" #f="ngForm" class="auth-wrap">
         <ion-list lines="full" class="form-list">
           <ion-item>
-            <ion-input label="Full name" labelPlacement="stacked" name="name" [(ngModel)]="form.name" required minlength="2"></ion-input>
+            <ion-input
+              label="Full name"
+              labelPlacement="stacked"
+              name="name"
+              [(ngModel)]="form.name"
+              required
+              minlength="2"
+            ></ion-input>
           </ion-item>
           <ion-item>
-            <ion-input label="Email" labelPlacement="stacked" type="email" name="email" [(ngModel)]="form.email" required email></ion-input>
+            <ion-input
+              label="Email"
+              labelPlacement="stacked"
+              type="email"
+              name="email"
+              [(ngModel)]="form.email"
+              required
+              email
+            ></ion-input>
           </ion-item>
           <ion-item>
-            <ion-input label="Phone (optional)" labelPlacement="stacked" type="tel" name="phone" [(ngModel)]="form.phone"></ion-input>
+            <ion-input
+              label="Phone (optional)"
+              labelPlacement="stacked"
+              type="tel"
+              name="phone"
+              [(ngModel)]="form.phone"
+            ></ion-input>
           </ion-item>
           <ion-item>
-            <ion-input label="Password (min 8 characters)" labelPlacement="stacked" type="password" name="password"
-              [(ngModel)]="form.password" required minlength="8">
+            <ion-input
+              label="Password (min 8 characters)"
+              labelPlacement="stacked"
+              type="password"
+              name="password"
+              [(ngModel)]="form.password"
+              required
+              minlength="8"
+            >
               <ion-input-password-toggle slot="end"></ion-input-password-toggle>
             </ion-input>
           </ion-item>
@@ -51,7 +79,7 @@ export class RegisterPage {
     this.auth.register({ ...this.form, phone: this.form.phone || undefined }).subscribe({
       next: () => {
         this.busy.set(false);
-        void this.ui.toast('Welcome to MultiMart!');
+        void this.ui.toast('Account created. The store admin will approve it shortly.');
         void this.auth.goHome();
       },
       error: (err) => {

@@ -6,8 +6,6 @@ namespace MultiMart.Api.Data;
 
 public static class DbInitializer
 {
-    public static readonly string[] DefaultBusinessCategories = ["Clothing", "Grocery", "Electronics", "Beauty"];
-
     public static async Task InitializeAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
@@ -17,88 +15,110 @@ public static class DbInitializer
         var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("DbInitializer");
         var passwords = sp.GetRequiredService<PasswordService>();
 
-        if (db.Database.IsRelational() && db.Database.ProviderName!.Contains("Sqlite", StringComparison.OrdinalIgnoreCase))
+        if (db.Database.ProviderName!.Contains("Sqlite", StringComparison.OrdinalIgnoreCase))
             await db.Database.EnsureCreatedAsync();
         else
             await db.Database.MigrateAsync();
 
-        foreach (var name in DefaultBusinessCategories)
-        {
-            if (!await db.BusinessCategories.AnyAsync(c => c.Name == name))
-                db.BusinessCategories.Add(new BusinessCategory { Name = name });
-        }
-        await db.SaveChangesAsync();
+        // The clothing store, its admin account and a sample catalogue are created on first start.
+        if (await db.Businesses.AnyAsync()) return;
 
-        if (!await db.Users.AnyAsync(u => u.Role == UserRole.SuperAdmin))
+        var username = config["Seed:StoreAdminUsername"];
+        var email = config["Seed:StoreAdminEmail"];
+        var password = config["Seed:StoreAdminPassword"];
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            var email = config["Seed:SuperAdminEmail"];
-            var password = config["Seed:SuperAdminPassword"];
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-            {
-                logger.LogWarning("No Super Admin exists. Set Seed:SuperAdminEmail and Seed:SuperAdminPassword to create one.");
-            }
-            else
-            {
-                var admin = new User { Name = "Super Admin", Email = email.Trim().ToLowerInvariant(), Role = UserRole.SuperAdmin };
-                admin.PasswordHash = passwords.Hash(admin, password);
-                db.Users.Add(admin);
-                await db.SaveChangesAsync();
-                logger.LogInformation("Created Super Admin account {Email}.", admin.Email);
-            }
+            logger.LogWarning("No store exists. Set Seed:StoreAdminUsername, Seed:StoreAdminEmail and Seed:StoreAdminPassword " +
+                              "(for example with dotnet user-secrets) to create the store and its admin.");
+            return;
         }
 
-        if (config.GetValue<bool>("Seed:DemoData") && !await db.Businesses.AnyAsync())
-            await SeedDemoDataAsync(db, passwords, logger);
-    }
-
-    /// <summary>Sample businesses, products and a customer for local development only.</summary>
-    private static async Task SeedDemoDataAsync(AppDbContext db, PasswordService passwords, ILogger logger)
-    {
-        const string demoPassword = "Demo@12345";
-        var categories = await db.BusinessCategories.ToDictionaryAsync(c => c.Name, c => c.Id);
-
-        User NewUser(string name, string email, UserRole role)
+        var category = await db.BusinessCategories.FirstOrDefaultAsync(c => c.Name == "Clothing")
+            ?? db.BusinessCategories.Add(new BusinessCategory { Name = "Clothing" }).Entity;
+        var admin = new User
         {
-            var u = new User { Name = name, Email = email, Role = role, Phone = "9000000000" };
-            u.PasswordHash = passwords.Hash(u, demoPassword);
-            return u;
-        }
-
-        Business NewBusiness(string name, string desc, string category, User owner, BusinessStatus status) => new()
+            Name = config["Seed:StoreAdminName"] ?? username.Trim(),
+            Username = username.Trim().ToLowerInvariant(),
+            Email = email.Trim().ToLowerInvariant(),
+            Role = UserRole.BusinessAdmin,
+            ApprovalStatus = ApprovalStatus.Approved,
+        };
+        admin.PasswordHash = passwords.Hash(admin, password);
+        var store = new Business
         {
-            Name = name,
-            Description = desc,
-            BusinessCategoryId = categories[category],
-            Owner = owner,
-            Status = status,
+            Name = config["Seed:StoreName"] ?? "Trendy Threads",
+            Description = "Fashion for everyone",
+            BusinessCategory = category,
+            Owner = admin,
+            Status = BusinessStatus.Active,
             Phone = "9000000001",
             Address = "Main Road, Hyderabad",
         };
+        db.Businesses.Add(store);
+        await db.SaveChangesAsync();
+        logger.LogInformation("Created the store and its admin account {Username}.", admin.Username);
 
-        var clothing = NewBusiness("Trendy Threads", "Fashion for everyone", "Clothing",
-            NewUser("Clothing Admin", "clothing@demo.multimart", UserRole.BusinessAdmin), BusinessStatus.Active);
-        var grocery = NewBusiness("Fresh Basket", "Daily groceries delivered", "Grocery",
-            NewUser("Grocery Admin", "grocery@demo.multimart", UserRole.BusinessAdmin), BusinessStatus.Active);
-        var beauty = NewBusiness("Glow Beauty", "Skincare and cosmetics", "Beauty",
-            NewUser("Beauty Admin", "beauty@demo.multimart", UserRole.BusinessAdmin), BusinessStatus.Pending);
-        db.Businesses.AddRange(clothing, grocery, beauty);
+        if (config.GetValue("Seed:SampleProducts", true))
+            await SeedSampleProductsAsync(db, store.Id, logger);
+        if (config.GetValue<bool>("Seed:DemoData"))
+            await SeedDemoCustomersAsync(db, passwords, logger);
+    }
 
-        var tops = new Category { Business = clothing, Name = "Tops" };
-        var bottoms = new Category { Business = clothing, Name = "Bottoms" };
-        var staples = new Category { Business = grocery, Name = "Staples" };
-        db.Categories.AddRange(tops, bottoms, staples);
+    /// <summary>Ten sample clothes so the store is not empty on day one. The admin can edit or delete them.</summary>
+    private static async Task SeedSampleProductsAsync(AppDbContext db, int storeId, ILogger logger)
+    {
+        var men = new Category { BusinessId = storeId, Name = "Men" };
+        var women = new Category { BusinessId = storeId, Name = "Women" };
+        var ethnic = new Category { BusinessId = storeId, Name = "Ethnic Wear" };
+        var kids = new Category { BusinessId = storeId, Name = "Kids" };
+        db.Categories.AddRange(men, women, ethnic, kids);
+
+        Product P(Category c, string name, decimal price, int stock, string brand, string sizes, string colors, string material, string description) =>
+            new() { BusinessId = storeId, Category = c, Name = name, Price = price, Stock = stock, Brand = brand,
+                    Sizes = sizes, Colors = colors, Material = material, Description = description };
 
         db.Products.AddRange(
-            new Product { Business = clothing, Category = tops, Name = "Cotton T-Shirt", Price = 499, Stock = 50, Description = "Soft 100% cotton tee." },
-            new Product { Business = clothing, Category = bottoms, Name = "Slim Fit Jeans", Price = 1499, Stock = 25, Description = "Stretch denim, slim fit." },
-            new Product { Business = grocery, Category = staples, Name = "Basmati Rice 5kg", Price = 650, Stock = 100, Description = "Long-grain aged basmati." },
-            new Product { Business = grocery, Category = staples, Name = "Sugar 1kg", Price = 48, Stock = 4, Description = "Refined white sugar." });
-
-        var customer = NewUser("Demo Customer", "customer@demo.multimart", UserRole.Customer);
-        customer.Addresses.Add(new Address { Label = "Home", Line1 = "12 Park Street", City = "Hyderabad", PostalCode = "500001" });
-        db.Users.Add(customer);
+            P(men, "Classic Cotton T-Shirt", 499, 60, "Trendy Basics", "S, M, L, XL, XXL", "White, Black, Navy", "100% Cotton",
+                "Soft round-neck tee with a regular fit. Easy to wash and great for everyday wear."),
+            P(men, "Linen Casual Shirt", 1299, 25, "Coastline", "M, L, XL", "Sky Blue, Beige", "Linen",
+                "Breathable linen shirt with a button-down collar. Keeps you cool in summer."),
+            P(men, "Slim Fit Denim Jeans", 1599, 30, "DenimCo", "30, 32, 34, 36", "Dark Blue, Black", "Cotton Stretch Denim",
+                "Mid-rise slim fit jeans with a little stretch for comfort."),
+            P(men, "Cotton Chino Trousers", 1199, 4, "Urban Fit", "30, 32, 34", "Khaki, Olive", "Cotton Twill",
+                "Smart-casual chinos that work for office and weekends."),
+            P(women, "Floral Summer Dress", 1499, 20, "Bloom", "XS, S, M, L", "Pink Floral, Yellow Floral", "Rayon",
+                "Light, flowy knee-length dress with a floral print."),
+            P(women, "High-Waist Palazzo Pants", 899, 35, "Bloom", "S, M, L, XL", "Black, Maroon, Teal", "Viscose",
+                "Wide-leg palazzo pants with an elastic waist."),
+            P(women, "Knit Winter Cardigan", 1799, 15, "Cozy Knits", "S, M, L", "Grey, Cream", "Acrylic Wool Blend",
+                "Warm button-front cardigan for cool evenings."),
+            P(ethnic, "Block Print Cotton Kurta", 999, 40, "Desi Threads", "S, M, L, XL", "Indigo, Mustard", "Cotton",
+                "Hand block-printed straight kurta with three-quarter sleeves."),
+            P(ethnic, "Silk Blend Saree", 3499, 10, "Desi Threads", "Free Size", "Red, Royal Blue", "Silk Blend",
+                "Festive saree with a zari border and an unstitched blouse piece."),
+            P(kids, "Kids Hooded Sweatshirt", 799, 3, "Little Ones", "2-3Y, 4-5Y, 6-7Y, 8-9Y", "Red, Green", "Cotton Fleece",
+                "Cosy hoodie with a front pocket, soft on young skin."));
 
         await db.SaveChangesAsync();
-        logger.LogInformation("Seeded demo data. Demo accounts use the password {Password}.", demoPassword);
+        logger.LogInformation("Added 10 sample clothing products.");
+    }
+
+    /// <summary>Demo customers for local development only: one approved, one waiting for approval.</summary>
+    private static async Task SeedDemoCustomersAsync(AppDbContext db, PasswordService passwords, ILogger logger)
+    {
+        const string demoPassword = "Demo@12345";
+
+        var customer = new User { Name = "Demo Customer", Email = "customer@demo.multimart", Role = UserRole.Customer,
+                                  Phone = "9000000000", ApprovalStatus = ApprovalStatus.Approved };
+        customer.PasswordHash = passwords.Hash(customer, demoPassword);
+        customer.Addresses.Add(new Address { Label = "Home", Line1 = "12 Park Street", City = "Hyderabad", PostalCode = "500001" });
+
+        var pending = new User { Name = "New Customer", Email = "pending@demo.multimart", Role = UserRole.Customer,
+                                 Phone = "9000000002", ApprovalStatus = ApprovalStatus.Pending };
+        pending.PasswordHash = passwords.Hash(pending, demoPassword);
+
+        db.Users.AddRange(customer, pending);
+        await db.SaveChangesAsync();
+        logger.LogInformation("Seeded demo customers. They use the password {Password}.", demoPassword);
     }
 }

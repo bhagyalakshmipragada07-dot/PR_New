@@ -7,13 +7,13 @@ import { homeUrl } from './api';
 import { AuthService } from './auth.service';
 import type { UserRole } from './models';
 
-/** Only for signed-out users (login/register). Signed-in users go to their dashboard. */
+/** Only for signed-out users (login/register). Signed-in users go to their home screen. */
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   return auth.isLoggedIn() ? inject(Router).parseUrl(homeUrl(auth.user()?.role)) : true;
 };
 
-/** Requires a signed-in user with the given role; other roles are sent to their own dashboard. */
+/** Requires a signed-in user with the given role; other roles are sent to their own home screen. */
 export function roleGuard(role: UserRole): CanActivateFn {
   return () => {
     const auth = inject(AuthService);
@@ -24,12 +24,13 @@ export function roleGuard(role: UserRole): CanActivateFn {
   };
 }
 
-/** Business Admin screens need an approved business; otherwise show the pending/status screen. */
-export const activeBusinessGuard: CanActivateFn = () => {
+/** Customers see the shop only after the store admin approves them; until then they see a waiting screen. */
+export const approvedCustomerGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
+  const decide = (approved: boolean) => (approved ? true : router.parseUrl('/waiting'));
   return auth.reloadUser().pipe(
-    map((user) => (user.businessStatus === 'Active' ? true : router.parseUrl('/admin/status'))),
-    catchError(() => of(auth.user()?.businessStatus === 'Active' ? true : router.parseUrl('/admin/status'))),
+    map((user) => decide(user.approvalStatus === 'Approved')),
+    catchError(() => of(decide(auth.user()?.approvalStatus === 'Approved'))),
   );
 };

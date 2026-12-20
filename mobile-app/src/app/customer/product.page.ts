@@ -23,8 +23,12 @@ import { CustomerService } from './customer.service';
     <ion-content>
       @if (product(); as p) {
         <div class="gallery">
-          @for (image of p.images; track image.id) {
-            <img [src]="img(image.url)" [alt]="p.name" />
+          @for (m of p.media; track m.id) {
+            @if (m.type === 'Video') {
+              <video [src]="img(m.url)" controls playsinline preload="metadata"></video>
+            } @else {
+              <img [src]="img(m.url)" [alt]="p.name" />
+            }
           } @empty {
             <img [src]="img(null)" [alt]="p.name" />
           }
@@ -32,24 +36,66 @@ import { CustomerService } from './customer.service';
 
         <div class="ion-padding">
           <h1>{{ p.name }}</h1>
-          <p class="muted">{{ p.businessName }}@if (p.categoryName) { · {{ p.categoryName }} }</p>
+          <p class="muted">
+            {{ p.brand ?? '' }}
+            @if (p.brand && p.categoryName) {
+              ·
+            }
+            {{ p.categoryName ?? '' }}
+          </p>
           <div class="price-lg">{{ p.price | money }}</div>
           @if (p.rating) {
-            <p class="stars"><ion-icon name="star"></ion-icon> {{ p.rating.toFixed(1) }} · {{ p.reviewCount }} review(s)</p>
+            <p class="stars">
+              <ion-icon name="star"></ion-icon> {{ p.rating.toFixed(1) }} · {{ p.reviewCount }} review(s)
+            </p>
           }
           <p>
-            @if (p.stock > 0) { <ion-text color="success">In stock ({{ p.stock }})</ion-text> }
-            @else { <ion-text color="danger">Out of stock</ion-text> }
+            @if (p.stock > 0) {
+              <ion-text color="success">In stock ({{ p.stock }})</ion-text>
+            } @else {
+              <ion-text color="danger">Out of stock</ion-text>
+            }
           </p>
-          @if (p.description) { <p>{{ p.description }}</p> }
+          @if (p.description) {
+            <p>{{ p.description }}</p>
+          }
+          <ion-list lines="none" class="details">
+            @if (p.sizes) {
+              <ion-item
+                ><ion-label>Sizes</ion-label><ion-note slot="end">{{ p.sizes }}</ion-note></ion-item
+              >
+            }
+            @if (p.colors) {
+              <ion-item
+                ><ion-label>Colours</ion-label><ion-note slot="end">{{ p.colors }}</ion-note></ion-item
+              >
+            }
+            @if (p.material) {
+              <ion-item
+                ><ion-label>Material</ion-label><ion-note slot="end">{{ p.material }}</ion-note></ion-item
+              >
+            }
+          </ion-list>
 
           @if (p.stock > 0) {
             <div class="qty">
-              <ion-button fill="outline" size="small" (click)="changeQty(-1)" [disabled]="qty() <= 1" aria-label="Decrease">
+              <ion-button
+                fill="outline"
+                size="small"
+                (click)="changeQty(-1)"
+                [disabled]="qty() <= 1"
+                aria-label="Decrease"
+              >
                 <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
               </ion-button>
               <span>{{ qty() }}</span>
-              <ion-button fill="outline" size="small" (click)="changeQty(1)" [disabled]="qty() >= p.stock" aria-label="Increase">
+              <ion-button
+                fill="outline"
+                size="small"
+                (click)="changeQty(1)"
+                [disabled]="qty() >= p.stock"
+                aria-label="Increase"
+              >
                 <ion-icon slot="icon-only" name="add-outline"></ion-icon>
               </ion-button>
             </div>
@@ -64,8 +110,17 @@ import { CustomerService } from './customer.service';
           @for (r of p.reviews; track r.id) {
             <ion-item>
               <ion-label class="ion-text-wrap">
-                <h3>{{ r.userName }} <span class="stars">@for (s of stars(r.rating); track $index) { <ion-icon name="star"></ion-icon> }</span></h3>
-                @if (r.comment) { <p>{{ r.comment }}</p> }
+                <h3>
+                  {{ r.userName }}
+                  <span class="stars">
+                    @for (s of stars(r.rating); track $index) {
+                      <ion-icon name="star"></ion-icon>
+                    }
+                  </span>
+                </h3>
+                @if (r.comment) {
+                  <p>{{ r.comment }}</p>
+                }
                 <p class="muted">{{ r.createdAt | date: 'mediumDate' }}</p>
               </ion-label>
             </ion-item>
@@ -91,7 +146,9 @@ export class ProductPage implements OnInit {
   readonly img = imageUrl;
 
   ngOnInit(): void {
-    this.customer.product(Number(this.id())).subscribe({ next: (p) => this.product.set(p), error: (e) => this.ui.error(e) });
+    this.customer
+      .product(Number(this.id()))
+      .subscribe({ next: (p) => this.product.set(p), error: (e) => this.ui.error(e) });
   }
 
   stars(n: number): number[] {

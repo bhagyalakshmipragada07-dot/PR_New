@@ -2,8 +2,6 @@ import { Component } from '@angular/core';
 import type { Routes } from '@angular/router';
 import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
 
-import { activeBusinessGuard } from '../core/guards';
-
 @Component({
   selector: 'app-admin-tabs',
   imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
@@ -19,6 +17,9 @@ import { activeBusinessGuard } from '../core/guards';
         <ion-tab-button tab="orders" href="/admin/orders">
           <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon><ion-label>Orders</ion-label>
         </ion-tab-button>
+        <ion-tab-button tab="customers" href="/admin/customers">
+          <ion-icon name="people-outline" aria-hidden="true"></ion-icon><ion-label>Customers</ion-label>
+        </ion-tab-button>
         <ion-tab-button tab="more" href="/admin/more">
           <ion-icon name="ellipsis-horizontal-outline" aria-hidden="true"></ion-icon><ion-label>More</ion-label>
         </ion-tab-button>
@@ -29,12 +30,9 @@ import { activeBusinessGuard } from '../core/guards';
 export class AdminTabsPage {}
 
 export const routes: Routes = [
-  // Shown while the business is pending approval, rejected or suspended.
-  { path: 'status', loadComponent: () => import('./status.page').then((m) => m.BusinessStatusPage) },
   {
     path: '',
     component: AdminTabsPage,
-    canActivate: [activeBusinessGuard],
     children: [
       { path: 'dashboard', loadComponent: () => import('./dashboard.page').then((m) => m.AdminDashboardPage) },
       { path: 'products', loadComponent: () => import('./products.page').then((m) => m.AdminProductsPage) },
@@ -42,10 +40,13 @@ export const routes: Routes = [
       { path: 'orders', loadComponent: () => import('./orders.page').then((m) => m.AdminOrdersPage) },
       { path: 'orders/:id', loadComponent: () => import('./order-detail.page').then((m) => m.AdminOrderDetailPage) },
       { path: 'more', loadComponent: () => import('./more.page').then((m) => m.AdminMorePage) },
-      { path: 'more/customers', loadComponent: () => import('./customers.page').then((m) => m.AdminCustomersPage) },
+      { path: 'customers', loadComponent: () => import('./customers.page').then((m) => m.AdminCustomersPage) },
       { path: 'more/categories', loadComponent: () => import('./categories.page').then((m) => m.AdminCategoriesPage) },
       { path: 'more/reports', loadComponent: () => import('./reports.page').then((m) => m.AdminReportsPage) },
-      { path: 'more/business', loadComponent: () => import('./business-profile.page').then((m) => m.BusinessProfilePage) },
+      {
+        path: 'more/business',
+        loadComponent: () => import('./business-profile.page').then((m) => m.BusinessProfilePage),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     ],
   },

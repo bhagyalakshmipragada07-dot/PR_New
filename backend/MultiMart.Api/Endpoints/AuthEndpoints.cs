@@ -15,22 +15,10 @@ public sealed class RegisterRequest
     [Required, StringLength(100, MinimumLength = 8)] public string Password { get; init; } = "";
 }
 
-public sealed class RegisterBusinessRequest
-{
-    [Required, StringLength(120, MinimumLength = 2)] public string Name { get; init; } = "";
-    [Required, EmailAddress, StringLength(200)] public string Email { get; init; } = "";
-    [Phone, StringLength(30)] public string? Phone { get; init; }
-    [Required, StringLength(100, MinimumLength = 8)] public string Password { get; init; } = "";
-    [Required, StringLength(150, MinimumLength = 2)] public string BusinessName { get; init; } = "";
-    [StringLength(1000)] public string? Description { get; init; }
-    public int? BusinessCategoryId { get; init; }
-    [Phone, StringLength(30)] public string? BusinessPhone { get; init; }
-    [StringLength(300)] public string? BusinessAddress { get; init; }
-}
-
 public sealed class LoginRequest
 {
-    [Required, EmailAddress] public string Email { get; init; } = "";
+    /// <summary>Email address or username.</summary>
+    [Required, StringLength(200)] public string Login { get; init; } = "";
     [Required] public string Password { get; init; } = "";
 }
 
@@ -60,7 +48,6 @@ public static class AuthEndpoints
         var g = app.MapGroup("/api/auth").WithTags("Auth");
 
         g.MapPost("/register", Register).Validate<RegisterRequest>().RequireRateLimiting(RateLimitPolicy);
-        g.MapPost("/register-business", RegisterBusiness).Validate<RegisterBusinessRequest>().RequireRateLimiting(RateLimitPolicy);
         g.MapPost("/login", Login).Validate<LoginRequest>().RequireRateLimiting(RateLimitPolicy);
         g.MapPost("/refresh", Refresh).Validate<RefreshRequest>().RequireRateLimiting(RateLimitPolicy);
         g.MapPost("/logout", Logout).Validate<RefreshRequest>();
@@ -78,52 +65,32 @@ public static class AuthEndpoints
         if (await db.Users.AnyAsync(u => u.Email == email))
             return Problems.Conflict("An account with this email already exists.");
 
-        var user = new User { Name = req.Name.Trim(), Email = email, Phone = req.Phone, Role = UserRole.Customer };
+        // New customers can sign in, but see products only after the store admin approves them.
+        var user = new User
+        {
+            Name = req.Name.Trim(), Email = email, Phone = req.Phone, Role = UserRole.Customer,
+            ApprovalStatus = ApprovalStatus.Pending,
+        };
         user.PasswordHash = pw.Hash(user, req.Password);
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
         audit.Log(user.Id, "user.registered");
-        return Results.Ok(await tokens.IssueAsync(user));
-    }
-
-    private static async Task<IResult> RegisterBusiness(RegisterBusinessRequest req, AppDbContext db, PasswordService pw,
-        TokenService tokens, AuditService audit)
-    {
-        var email = Normalize(req.Email);
-        if (await db.Users.AnyAsync(u => u.Email == email))
-            return Problems.Conflict("An account with this email already exists.");
-        if (req.BusinessCategoryId is { } catId && !await db.BusinessCategories.AnyAsync(c => c.Id == catId))
-            return Problems.BadRequest("Business category was not found.");
-
-        var user = new User { Name = req.Name.Trim(), Email = email, Phone = req.Phone, Role = UserRole.BusinessAdmin };
-        user.PasswordHash = pw.Hash(user, req.Password);
-        var business = new Business
-        {
-            Name = req.BusinessName.Trim(),
-            Description = req.Description,
-            BusinessCategoryId = req.BusinessCategoryId,
-            Phone = req.BusinessPhone,
-            Address = req.BusinessAddress,
-            Owner = user,
-            Status = BusinessStatus.Pending,
-        };
-        db.Businesses.Add(business);
         await db.SaveChangesAsync();
-
-        audit.Log(user.Id, "business.registered", business.Name, business.Id);
         return Results.Ok(await tokens.IssueAsync(user));
     }
 
     private static async Task<IResult> Login(LoginRequest req, AppDbContext db, PasswordService pw,
         TokenService tokens, AuditService audit)
     {
-        var email = Normalize(req.Email);
-        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
+        var login = Normalize(req.Login);
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == login || u.Username == login);
         if (user is null || !pw.Verify(user, req.Password))
-            return Problems.Unauthorized("Invalid email or password.");
+            return Problems.Unauthorized("Invalid username/email or password.");
         if (!user.IsActive)
-            return Problems.Forbidden("This account has been suspended. Please contact support.");
+            return Problems.Forbidden("This account has been suspended. Please contact the store.");
+        if (user.ApprovalStatus == ApprovalStatus.Rejected)
+            return Problems.Forbidden("Your registration was not approved. Please contact the store.");
 
         audit.Log(user.Id, "user.login");
         return Results.Ok(await tokens.IssueAsync(user));

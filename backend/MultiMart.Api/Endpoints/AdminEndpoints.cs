@@ -33,7 +33,16 @@ public sealed class ProductRequest
     [Range(0, 10_000_000)] public decimal Price { get; init; }
     [Range(0, 1_000_000)] public int Stock { get; init; }
     public int? CategoryId { get; init; }
+    [StringLength(100)] public string? Brand { get; init; }
+    [StringLength(200)] public string? Sizes { get; init; }
+    [StringLength(200)] public string? Colors { get; init; }
+    [StringLength(100)] public string? Material { get; init; }
     public bool IsActive { get; init; } = true;
+}
+
+public sealed class CustomerStatusRequest
+{
+    [Required] public bool? IsActive { get; init; }
 }
 
 public sealed class StockRequest
@@ -48,15 +57,18 @@ public sealed class OrderStatusRequest
 
 public sealed record AdminProductDto(
     int Id, string Name, string? Description, decimal Price, int Stock, bool IsActive,
-    int? CategoryId, string? CategoryName, IReadOnlyList<ProductImageDto> Images, DateTime CreatedAt);
+    int? CategoryId, string? CategoryName, string? Brand, string? Sizes, string? Colors, string? Material,
+    IReadOnlyList<ProductMediaDto> Media, DateTime CreatedAt);
 
 public sealed record BestSellerDto(int ProductId, string ProductName, int QuantitySold);
 
 public sealed record AdminDashboardDto(
-    decimal TotalSales, int TotalOrders, int PendingOrders, int TotalCustomers, int TotalProducts, int LowStockProducts,
-    IReadOnlyList<BestSellerDto> BestSellers);
+    decimal TotalSales, int TotalOrders, int PendingOrders, int TotalCustomers, int PendingCustomers, int TotalProducts,
+    int LowStockProducts, IReadOnlyList<BestSellerDto> BestSellers);
 
-public sealed record AdminCustomerDto(int Id, string Name, string Email, string? Phone, int OrderCount, decimal TotalSpent, DateTime LastOrderAt);
+public sealed record AdminCustomerDto(
+    int Id, string Name, string Email, string? Phone, ApprovalStatus ApprovalStatus, bool IsActive, DateTime RegisteredAt,
+    int OrderCount, decimal TotalSpent);
 
 public sealed record DailySalesDto(DateOnly Date, int Orders, decimal Sales);
 
@@ -111,7 +123,8 @@ public static class AdminEndpoints
                 TotalSales: deliveredTotals.Sum(),
                 TotalOrders: await orders.CountAsync(),
                 PendingOrders: await orders.CountAsync(o => o.Status == OrderStatus.Pending),
-                TotalCustomers: await orders.Select(o => o.UserId).Distinct().CountAsync(),
+                TotalCustomers: await db.Users.CountAsync(u => u.Role == UserRole.Customer && u.ApprovalStatus == ApprovalStatus.Approved),
+                PendingCustomers: await db.Users.CountAsync(u => u.Role == UserRole.Customer && u.ApprovalStatus == ApprovalStatus.Pending),
                 TotalProducts: await db.Products.CountAsync(p => p.BusinessId == bid && p.IsActive),
                 LowStockProducts: await db.Products.CountAsync(p => p.BusinessId == bid && p.IsActive && p.Stock <= LowStockThreshold),
                 BestSellers: await BestSellersAsync(db, bid, null, null, 5));
@@ -233,27 +246,38 @@ public static class AdminEndpoints
             return Results.NoContent();
         });
 
-        g.MapPost("/products/{id:int}/images", async (int id, IFormFile file, TenantContext tenant, AppDbContext db, ImageStorage images) =>
+        // Pictures and videos for a product.
+        g.MapPost("/products/{id:int}/media", async (int id, IFormFile file, TenantContext tenant, AppDbContext db, ImageStorage images) =>
         {
             var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id && p.BusinessId == tenant.BusinessId);
             if (product is null) return Problems.NotFound("Product");
-            if (await db.ProductImages.CountAsync(i => i.ProductId == id) >= 8)
-                return Problems.BadRequest("A product can have at most 8 images.");
 
-            var (url, error) = await images.SaveAsync(tenant.BusinessId, file);
+            var (url, type, error) = await images.SaveAsync(tenant.BusinessId, file);
             if (url is null) return Problems.BadRequest(error!);
 
-            var image = new ProductImage { ProductId = id, ImageUrl = url };
-            db.ProductImages.Add(image);
-            await db.SaveChangesAsync();
-            return Results.Created(url, new ProductImageDto(image.Id, image.ImageUrl));
-        }).DisableAntiforgery(); // Bearer-token API: no cookies, so no CSRF risk.
+            var count = await db.ProductImages.CountAsync(i => i.ProductId == id && i.Type == type);
+            var limit = type == MediaType.Video ? MaxVideos : MaxImages;
+            if (count >= limit)
+            {
+                images.Delete(url);
+                return Problems.BadRequest(type == MediaType.Video
+                    ? $"A product can have at most {MaxVideos} videos."
+                    : $"A product can have at most {MaxImages} pictures.");
+            }
 
-        g.MapDelete("/products/{id:int}/images/{imageId:int}", async (int id, int imageId, TenantContext tenant, AppDbContext db, ImageStorage images) =>
+            var media = new ProductImage { ProductId = id, ImageUrl = url, Type = type };
+            db.ProductImages.Add(media);
+            await db.SaveChangesAsync();
+            return Results.Created(url, new ProductMediaDto(media.Id, media.ImageUrl, media.Type));
+        })
+        .DisableAntiforgery() // Bearer-token API: no cookies, so no CSRF risk.
+        .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(60L * 1024 * 1024));
+
+        g.MapDelete("/products/{id:int}/media/{mediaId:int}", async (int id, int mediaId, TenantContext tenant, AppDbContext db, ImageStorage images) =>
         {
             var image = await db.ProductImages.FirstOrDefaultAsync(i =>
-                i.Id == imageId && i.ProductId == id && i.Product.BusinessId == tenant.BusinessId);
-            if (image is null) return Problems.NotFound("Image");
+                i.Id == mediaId && i.ProductId == id && i.Product.BusinessId == tenant.BusinessId);
+            if (image is null) return Problems.NotFound("Media");
             db.ProductImages.Remove(image);
             await db.SaveChangesAsync();
             images.Delete(image.ImageUrl);
@@ -287,18 +311,35 @@ public static class AdminEndpoints
             return Results.Ok(await db.Orders.Where(o => o.Id == id).Select(CustomerEndpoints.ToOrderDto).FirstAsync());
         }).Validate<OrderStatusRequest>();
 
-        // Customers who have ordered from this business.
-        g.MapGet("/customers", async (TenantContext tenant, AppDbContext db) =>
+        // Customers: new sign-ups wait here until the admin approves them.
+        g.MapGet("/customers", async (TenantContext tenant, AppDbContext db, ApprovalStatus? status) =>
         {
-            var rows = await db.Orders.Where(o => o.BusinessId == tenant.BusinessId)
-                .Select(o => new { o.UserId, o.User.Name, o.User.Email, o.User.Phone, o.Total, o.Status, o.CreatedAt })
+            var q = db.Users.Where(u => u.Role == UserRole.Customer);
+            if (status is not null) q = q.Where(u => u.ApprovalStatus == status);
+            return await q.OrderByDescending(u => u.CreatedAt)
+                .Select(u => new AdminCustomerDto(u.Id, u.Name, u.Email, u.Phone, u.ApprovalStatus, u.IsActive, u.CreatedAt,
+                    db.Orders.Count(o => o.UserId == u.Id && o.BusinessId == tenant.BusinessId),
+                    db.Orders.Where(o => o.UserId == u.Id && o.BusinessId == tenant.BusinessId && o.Status == OrderStatus.Delivered)
+                        .Sum(o => (decimal?)o.Total) ?? 0))
                 .ToListAsync();
-            return rows.GroupBy(r => r.UserId)
-                .Select(g => new AdminCustomerDto(g.Key, g.First().Name, g.First().Email, g.First().Phone, g.Count(),
-                    g.Where(r => r.Status == OrderStatus.Delivered).Sum(r => r.Total), g.Max(r => r.CreatedAt)))
-                .OrderByDescending(c => c.LastOrderAt)
-                .ToList();
         });
+
+        g.MapPost("/customers/{id:int}/approve", (int id, AppDbContext db, AuditService audit, TokenService tokens, ClaimsPrincipal user) =>
+            SetApprovalAsync(id, ApprovalStatus.Approved, db, audit, tokens, user));
+
+        g.MapPost("/customers/{id:int}/reject", (int id, AppDbContext db, AuditService audit, TokenService tokens, ClaimsPrincipal user) =>
+            SetApprovalAsync(id, ApprovalStatus.Rejected, db, audit, tokens, user));
+
+        g.MapPatch("/customers/{id:int}/status", async (int id, CustomerStatusRequest req, AppDbContext db, AuditService audit, TokenService tokens, ClaimsPrincipal user) =>
+        {
+            var customer = await db.Users.FirstOrDefaultAsync(u => u.Id == id && u.Role == UserRole.Customer);
+            if (customer is null) return Problems.NotFound("Customer");
+            customer.IsActive = req.IsActive!.Value;
+            if (!customer.IsActive) await tokens.RevokeAllAsync(customer.Id);
+            audit.Log(user.UserId(), customer.IsActive ? "customer.activated" : "customer.suspended", customer.Email);
+            await db.SaveChangesAsync();
+            return Results.NoContent();
+        }).Validate<CustomerStatusRequest>();
 
         g.MapGet("/reports/sales", async (TenantContext tenant, AppDbContext db, DateOnly? from, DateOnly? to) =>
         {
@@ -327,7 +368,11 @@ public static class AdminEndpoints
     private static readonly System.Linq.Expressions.Expression<Func<Product, AdminProductDto>> ToAdminProduct = p =>
         new AdminProductDto(p.Id, p.Name, p.Description, p.Price, p.Stock, p.IsActive, p.CategoryId,
             p.Category != null ? p.Category.Name : null,
-            p.Images.OrderBy(i => i.Id).Select(i => new ProductImageDto(i.Id, i.ImageUrl)).ToList(), p.CreatedAt);
+            p.Brand, p.Sizes, p.Colors, p.Material,
+            p.Images.OrderBy(i => i.Id).Select(i => new ProductMediaDto(i.Id, i.ImageUrl, i.Type)).ToList(), p.CreatedAt);
+
+    private const int MaxImages = 8;
+    private const int MaxVideos = 3;
 
     private static void Apply(Product product, ProductRequest req)
     {
@@ -336,7 +381,24 @@ public static class AdminEndpoints
         product.Price = req.Price;
         product.Stock = req.Stock;
         product.CategoryId = req.CategoryId;
+        product.Brand = Clean(req.Brand);
+        product.Sizes = Clean(req.Sizes);
+        product.Colors = Clean(req.Colors);
+        product.Material = Clean(req.Material);
         product.IsActive = req.IsActive;
+    }
+
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static async Task<IResult> SetApprovalAsync(int id, ApprovalStatus status, AppDbContext db, AuditService audit, TokenService tokens, ClaimsPrincipal user)
+    {
+        var customer = await db.Users.FirstOrDefaultAsync(u => u.Id == id && u.Role == UserRole.Customer);
+        if (customer is null) return Problems.NotFound("Customer");
+        customer.ApprovalStatus = status;
+        if (status == ApprovalStatus.Rejected) await tokens.RevokeAllAsync(customer.Id);
+        audit.Log(user.UserId(), status == ApprovalStatus.Approved ? "customer.approved" : "customer.rejected", customer.Email);
+        await db.SaveChangesAsync();
+        return Results.NoContent();
     }
 
     private static async Task<bool> CategoryBelongsAsync(AppDbContext db, int? categoryId, int businessId) =>

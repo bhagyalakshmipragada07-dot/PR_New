@@ -4,7 +4,8 @@ import { RouterLink } from '@angular/router';
 import { imageUrl } from '../core/api';
 import { MoneyPipe } from '../core/format';
 import { IONIC, completeRefresh } from '../core/ionic';
-import type { BusinessSummary, NamedItem, ProductSummary } from '../core/models';
+import type { NamedItem, ProductSummary } from '../core/models';
+import { StoreService } from '../core/store.service';
 import { UiService } from '../core/ui.service';
 
 import { CustomerService } from './customer.service';
@@ -14,31 +15,21 @@ import { CustomerService } from './customer.service';
   imports: [RouterLink, MoneyPipe, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary"><ion-title>MultiMart</ion-title></ion-toolbar>
+      <ion-toolbar color="primary"
+        ><ion-title>{{ store.name() }}</ion-title></ion-toolbar
+      >
       <ion-toolbar>
-        <ion-searchbar placeholder="Search shops or products" [debounce]="350" (ionInput)="onSearch($event)"></ion-searchbar>
+        <ion-searchbar
+          placeholder="Search clothes, brands, colours"
+          [debounce]="350"
+          (ionInput)="onSearch($event)"
+        ></ion-searchbar>
       </ion-toolbar>
     </ion-header>
     <ion-content>
-      <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
-
-      @if (search()) {
-        <h2 class="section-title">Products matching "{{ search() }}"</h2>
-        <div class="product-grid">
-          @for (p of products(); track p.id) {
-            <ion-card class="product-card" [routerLink]="['/customer/home/product', p.id]">
-              <img [src]="img(p.imageUrl)" [alt]="p.name" />
-              <ion-card-content>
-                <p class="name">{{ p.name }}</p>
-                <span class="price">{{ p.price | money }}</span>
-                <p class="muted">{{ p.businessName }}</p>
-              </ion-card-content>
-            </ion-card>
-          } @empty {
-            <p class="muted ion-padding">No products found.</p>
-          }
-        </div>
-      }
+      <ion-refresher slot="fixed" (ionRefresh)="load($event)"
+        ><ion-refresher-content></ion-refresher-content
+      ></ion-refresher>
 
       <div class="ion-padding-horizontal ion-padding-top">
         <ion-chip [outline]="categoryId() !== null" (click)="pickCategory(null)">All</ion-chip>
@@ -47,24 +38,31 @@ import { CustomerService } from './customer.service';
         }
       </div>
 
-      <h2 class="section-title">Shops</h2>
       @if (loading()) {
         <div class="center"><ion-spinner></ion-spinner></div>
       } @else {
-        <ion-list>
-          @for (b of businesses(); track b.id) {
-            <ion-item [routerLink]="['/customer/home/business', b.id]" detail>
-              <ion-icon name="storefront-outline" slot="start" color="primary"></ion-icon>
-              <ion-label>
-                <h2>{{ b.name }}</h2>
-                <p>{{ b.category }}@if (b.address) { · {{ b.address }} }</p>
-                @if (b.description) { <p>{{ b.description }}</p> }
-              </ion-label>
-            </ion-item>
+        <div class="product-grid">
+          @for (p of products(); track p.id) {
+            <ion-card class="product-card" [routerLink]="['/customer/home/product', p.id]">
+              <img [src]="img(p.imageUrl)" [alt]="p.name" />
+              <ion-card-content>
+                <p class="name">{{ p.name }}</p>
+                @if (p.brand) {
+                  <p class="muted">{{ p.brand }}</p>
+                }
+                <span class="price">{{ p.price | money }}</span>
+                @if (p.hasVideo) {
+                  <ion-icon name="videocam-outline" color="medium" aria-label="Has video"></ion-icon>
+                }
+                @if (p.stock === 0) {
+                  <p><ion-text color="danger">Out of stock</ion-text></p>
+                }
+              </ion-card-content>
+            </ion-card>
           } @empty {
-            <div class="empty"><ion-icon name="storefront-outline"></ion-icon>No shops found.</div>
+            <div class="empty"><ion-icon name="shirt-outline"></ion-icon>No clothes found.</div>
           }
-        </ion-list>
+        </div>
       }
     </ion-content>
   `,
@@ -72,9 +70,9 @@ import { CustomerService } from './customer.service';
 export class HomePage {
   private readonly customer = inject(CustomerService);
   private readonly ui = inject(UiService);
+  readonly store = inject(StoreService);
 
   readonly categories = signal<NamedItem[]>([]);
-  readonly businesses = signal<BusinessSummary[]>([]);
   readonly products = signal<ProductSummary[]>([]);
   readonly categoryId = signal<number | null>(null);
   readonly search = signal('');
@@ -82,29 +80,25 @@ export class HomePage {
   readonly img = imageUrl;
 
   constructor() {
-    this.customer.businessCategories().subscribe({ next: (c) => this.categories.set(c) });
+    this.customer.categories().subscribe({ next: (c) => this.categories.set(c) });
     this.load();
   }
 
   load(event?: Event): void {
-    const term = this.search();
-    this.customer.businesses(term || undefined, this.categoryId()).subscribe({
-      next: (b) => {
-        this.businesses.set(b);
-        this.loading.set(false);
-        if (event) completeRefresh(event);
-      },
-      error: (err) => {
-        this.loading.set(false);
-        if (event) completeRefresh(event);
-        this.ui.error(err);
-      },
-    });
-    if (term) {
-      this.customer.products({ search: term, pageSize: 40 }).subscribe({ next: (r) => this.products.set(r.items) });
-    } else {
-      this.products.set([]);
-    }
+    this.customer
+      .products({ search: this.search() || undefined, categoryId: this.categoryId(), pageSize: 60 })
+      .subscribe({
+        next: (r) => {
+          this.products.set(r.items);
+          this.loading.set(false);
+          if (event) completeRefresh(event);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          if (event) completeRefresh(event);
+          this.ui.error(err);
+        },
+      });
   }
 
   onSearch(event: Event): void {

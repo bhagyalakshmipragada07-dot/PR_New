@@ -27,13 +27,28 @@ import { UiService } from '../core/ui.service';
     <ion-list>
       <ion-list-header><ion-label>Change password</ion-label></ion-list-header>
       <ion-item>
-        <ion-input label="Current password" labelPlacement="stacked" type="password" [(ngModel)]="currentPassword"></ion-input>
+        <ion-input
+          label="Current password"
+          labelPlacement="stacked"
+          type="password"
+          [(ngModel)]="currentPassword"
+        ></ion-input>
       </ion-item>
       <ion-item>
-        <ion-input label="New password (min 8 characters)" labelPlacement="stacked" type="password" [(ngModel)]="newPassword"></ion-input>
+        <ion-input
+          label="New password (min 8 characters)"
+          labelPlacement="stacked"
+          type="password"
+          [(ngModel)]="newPassword"
+        ></ion-input>
       </ion-item>
       <ion-item lines="none">
-        <ion-button slot="end" (click)="changePassword()" [disabled]="busy() || !currentPassword || newPassword.length < 8">Update password</ion-button>
+        <ion-button
+          slot="end"
+          (click)="changePassword()"
+          [disabled]="busy() || !currentPassword || newPassword.length < 8"
+          >Update password</ion-button
+        >
       </ion-item>
     </ion-list>
 

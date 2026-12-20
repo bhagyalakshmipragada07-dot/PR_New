@@ -25,7 +25,6 @@ public sealed class JwtOptions
 
 public static class Policies
 {
-    public const string SuperAdmin = nameof(UserRole.SuperAdmin);
     public const string BusinessAdmin = nameof(UserRole.BusinessAdmin);
     public const string Customer = nameof(UserRole.Customer);
 }
@@ -45,7 +44,9 @@ public sealed record UserDto(
     UserRole Role,
     int? BusinessId,
     string? BusinessName,
-    BusinessStatus? BusinessStatus);
+    BusinessStatus? BusinessStatus,
+    ApprovalStatus ApprovalStatus,
+    string? Username);
 
 public sealed record AuthResponse(string AccessToken, string RefreshToken, DateTime AccessTokenExpiresAt, UserDto User);
 
@@ -123,7 +124,7 @@ public sealed class TokenService(AppDbContext db, IOptions<JwtOptions> options, 
                 .Select(b => new { b.Id, b.Name, b.Status }).FirstOrDefaultAsync()
             : null;
         return new UserDto(user.Id, user.Name, user.Email, user.Phone, user.Role,
-            business?.Id, business?.Name, business?.Status);
+            business?.Id, business?.Name, business?.Status, user.ApprovalStatus, user.Username);
     }
 
     private static string Hash(string raw) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(raw)));

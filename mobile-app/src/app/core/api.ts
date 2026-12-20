@@ -13,8 +13,6 @@ export function imageUrl(url?: string | null): string {
 
 export function homeUrl(role: UserRole | undefined | null): string {
   switch (role) {
-    case 'SuperAdmin':
-      return '/superadmin';
     case 'BusinessAdmin':
       return '/admin';
     case 'Customer':
@@ -39,6 +37,7 @@ export const ORDER_FLOW: OrderStatus[] = ['Pending', 'Confirmed', 'Processing', 
 export function statusColor(status?: string | null): string {
   switch (status) {
     case 'Active':
+    case 'Approved':
     case 'Delivered':
     case 'Paid':
       return 'success';

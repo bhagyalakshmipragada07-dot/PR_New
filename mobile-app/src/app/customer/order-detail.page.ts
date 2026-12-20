@@ -26,7 +26,10 @@ import { CustomerService } from './customer.service';
         } @else {
           <div class="steps">
             @for (s of flow; track s; let i = $index) {
-              <div class="step" [class.done]="i <= stepIndex()"><div class="dot"></div>{{ s }}</div>
+              <div class="step" [class.done]="i <= stepIndex()">
+                <div class="dot"></div>
+                {{ s }}
+              </div>
             }
           </div>
         }
@@ -54,7 +57,9 @@ import { CustomerService } from './customer.service';
               }
             </ion-item>
           }
-          <div class="total-row"><span>Total</span><span>{{ o.total | money }}</span></div>
+          <div class="total-row">
+            <span>Total</span><span>{{ o.total | money }}</span>
+          </div>
           <ion-item>
             <ion-icon name="location-outline" slot="start"></ion-icon>
             <ion-label class="ion-text-wrap">{{ o.deliveryAddress }}</ion-label>
@@ -67,7 +72,9 @@ import { CustomerService } from './customer.service';
         </ion-list>
 
         @if (o.status === 'Pending') {
-          <ion-button expand="block" color="danger" fill="outline" class="ion-margin" (click)="cancel()">Cancel order</ion-button>
+          <ion-button expand="block" color="danger" fill="outline" class="ion-margin" (click)="cancel()"
+            >Cancel order</ion-button
+          >
         }
       } @else {
         <div class="center"><ion-spinner></ion-spinner></div>
@@ -86,7 +93,9 @@ export class OrderDetailPage implements OnInit {
   readonly stepIndex = computed(() => ORDER_FLOW.indexOf(this.order()?.status ?? 'Pending'));
 
   ngOnInit(): void {
-    this.customer.order(Number(this.id())).subscribe({ next: (o) => this.order.set(o), error: (e) => this.ui.error(e) });
+    this.customer
+      .order(Number(this.id()))
+      .subscribe({ next: (o) => this.order.set(o), error: (e) => this.ui.error(e) });
   }
 
   async cancel(): Promise<void> {
@@ -101,7 +110,11 @@ export class OrderDetailPage implements OnInit {
   }
 
   async review(item: OrderItem): Promise<void> {
-    const rating = await this.ui.prompt(`Rate ${item.productName}`, { label: 'Rating 1-5', type: 'number', value: '5' });
+    const rating = await this.ui.prompt(`Rate ${item.productName}`, {
+      label: 'Rating 1-5',
+      type: 'number',
+      value: '5',
+    });
     if (rating === null) return;
     const value = Number(rating);
     if (!Number.isInteger(value) || value < 1 || value > 5) {

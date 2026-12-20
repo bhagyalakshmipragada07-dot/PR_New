@@ -6,7 +6,7 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { API } from './api';
 import { AuthService } from './auth.service';
 
-const PUBLIC_AUTH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/register-business', '/auth/refresh', '/auth/logout'];
+const PUBLIC_AUTH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
 
 function withToken(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
   return token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;

@@ -34,7 +34,12 @@ import { AdminService } from './admin.service';
             <ion-icon name="person-outline" slot="start"></ion-icon>
             <ion-label>
               <h3>{{ o.customer.name }}</h3>
-              <p>{{ o.customer.email }}@if (o.customer.phone) { · {{ o.customer.phone }} }</p>
+              <p>
+                {{ o.customer.email }}
+                @if (o.customer.phone) {
+                  · {{ o.customer.phone }}
+                }
+              </p>
             </ion-label>
           </ion-item>
           <ion-item>
@@ -44,11 +49,16 @@ import { AdminService } from './admin.service';
           <ion-list-header><ion-label>Items</ion-label></ion-list-header>
           @for (item of o.items; track item.productId) {
             <ion-item>
-              <ion-label>{{ item.quantity }} × {{ item.productName }}<p>{{ item.price | money }} each</p></ion-label>
+              <ion-label
+                >{{ item.quantity }} × {{ item.productName }}
+                <p>{{ item.price | money }} each</p></ion-label
+              >
               <ion-note slot="end">{{ item.lineTotal | money }}</ion-note>
             </ion-item>
           }
-          <div class="total-row"><span>Total</span><span>{{ o.total | money }}</span></div>
+          <div class="total-row">
+            <span>Total</span><span>{{ o.total | money }}</span>
+          </div>
           <ion-item>
             <ion-icon name="wallet-outline" slot="start"></ion-icon>
             <ion-label>{{ o.paymentMethod | words }}</ion-label>
@@ -57,9 +67,14 @@ import { AdminService } from './admin.service';
         </ion-list>
 
         @for (next of nextStatuses(); track next) {
-          <ion-button expand="block" class="ion-margin-horizontal ion-margin-bottom"
-            [color]="next === 'Cancelled' ? 'danger' : 'primary'" [fill]="next === 'Cancelled' ? 'outline' : 'solid'"
-            (click)="setStatus(next)" [disabled]="busy()">
+          <ion-button
+            expand="block"
+            class="ion-margin-horizontal ion-margin-bottom"
+            [color]="next === 'Cancelled' ? 'danger' : 'primary'"
+            [fill]="next === 'Cancelled' ? 'outline' : 'solid'"
+            (click)="setStatus(next)"
+            [disabled]="busy()"
+          >
             {{ next === 'Cancelled' ? 'Cancel order' : 'Mark as ' + next }}
           </ion-button>
         }
@@ -85,7 +100,12 @@ export class AdminOrderDetailPage implements OnInit {
 
   async setStatus(status: OrderStatus): Promise<void> {
     if (status === 'Cancelled') {
-      const ok = await this.ui.confirm('Cancel this order?', 'The items will be returned to stock.', 'Cancel order', true);
+      const ok = await this.ui.confirm(
+        'Cancel this order?',
+        'The items will be returned to stock.',
+        'Cancel order',
+        true,
+      );
       if (!ok) return;
     }
     this.busy.set(true);

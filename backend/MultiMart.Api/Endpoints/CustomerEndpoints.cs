@@ -68,7 +68,7 @@ public static class CustomerEndpoints
 
     public static void MapCustomerEndpoints(this IEndpointRouteBuilder app)
     {
-        var g = app.MapGroup("/api").WithTags("Customer").RequireAuthorization(Policies.Customer);
+        var g = app.MapGroup("/api").WithTags("Customer").RequireAuthorization(Policies.Customer).RequireApprovedCustomer();
 
         // Addresses
         g.MapGet("/addresses", async (ClaimsPrincipal user, AppDbContext db) =>
@@ -223,7 +223,8 @@ public static class CustomerEndpoints
                 Items = c.Items.OrderBy(i => i.Id).Select(i => new
                 {
                     i.Id, i.ProductId, i.Product.Name, i.Product.Price, i.Quantity, i.Product.Stock,
-                    ImageUrl = i.Product.Images.OrderBy(im => im.Id).Select(im => im.ImageUrl).FirstOrDefault(),
+                    ImageUrl = i.Product.Images.Where(im => im.Type == MediaType.Image).OrderBy(im => im.Id)
+                        .Select(im => im.ImageUrl).FirstOrDefault(),
                 }).ToList(),
             }).ToListAsync();
 

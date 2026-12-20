@@ -25,24 +25,37 @@ function isoDate(d: Date): string {
     </ion-header>
     <ion-content>
       <ion-list lines="full">
-        <ion-item><ion-input label="From" labelPlacement="stacked" type="date" [(ngModel)]="from"></ion-input></ion-item>
+        <ion-item
+          ><ion-input label="From" labelPlacement="stacked" type="date" [(ngModel)]="from"></ion-input
+        ></ion-item>
         <ion-item><ion-input label="To" labelPlacement="stacked" type="date" [(ngModel)]="to"></ion-input></ion-item>
       </ion-list>
       <ion-button expand="block" class="ion-margin" (click)="load()">Run report</ion-button>
 
       @if (report(); as r) {
         <div class="stats">
-          <div class="stat"><span class="value">{{ r.deliveredSales | money }}</span><span class="label">Delivered sales</span></div>
-          <div class="stat"><span class="value">{{ r.totalOrders }}</span><span class="label">Orders placed</span></div>
-          <div class="stat"><span class="value">{{ r.deliveredOrders }}</span><span class="label">Delivered</span></div>
-          <div class="stat"><span class="value">{{ r.cancelledOrders }}</span><span class="label">Cancelled</span></div>
+          <div class="stat">
+            <span class="value">{{ r.deliveredSales | money }}</span><span class="label">Delivered sales</span>
+          </div>
+          <div class="stat">
+            <span class="value">{{ r.totalOrders }}</span><span class="label">Orders placed</span>
+          </div>
+          <div class="stat">
+            <span class="value">{{ r.deliveredOrders }}</span><span class="label">Delivered</span>
+          </div>
+          <div class="stat">
+            <span class="value">{{ r.cancelledOrders }}</span><span class="label">Cancelled</span>
+          </div>
         </div>
 
         <ion-list>
           <ion-list-header><ion-label>By day</ion-label></ion-list-header>
           @for (d of r.daily; track d.date) {
             <ion-item>
-              <ion-label>{{ d.date | date: 'mediumDate' }}<p>{{ d.orders }} order(s)</p></ion-label>
+              <ion-label
+                >{{ d.date | date: 'mediumDate' }}
+                <p>{{ d.orders }} order(s)</p></ion-label
+              >
               <ion-note slot="end">{{ d.sales | money }}</ion-note>
             </ion-item>
           } @empty {
@@ -50,7 +63,10 @@ function isoDate(d: Date): string {
           }
           <ion-list-header><ion-label>Top products</ion-label></ion-list-header>
           @for (p of r.topProducts; track p.productId) {
-            <ion-item><ion-label>{{ p.productName }}</ion-label><ion-note slot="end">{{ p.quantitySold }} sold</ion-note></ion-item>
+            <ion-item
+              ><ion-label>{{ p.productName }}</ion-label
+              ><ion-note slot="end">{{ p.quantitySold }} sold</ion-note></ion-item
+            >
           }
         </ion-list>
       }
@@ -70,6 +86,8 @@ export class AdminReportsPage {
   }
 
   load(): void {
-    this.admin.salesReport(this.from, this.to).subscribe({ next: (r) => this.report.set(r), error: (e) => this.ui.error(e) });
+    this.admin
+      .salesReport(this.from, this.to)
+      .subscribe({ next: (r) => this.report.set(r), error: (e) => this.ui.error(e) });
   }
 }

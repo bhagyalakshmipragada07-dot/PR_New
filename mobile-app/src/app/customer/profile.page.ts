@@ -31,7 +31,15 @@ import { CustomerService } from './customer.service';
             <ion-icon name="location-outline" slot="start"></ion-icon>
             <ion-label class="ion-text-wrap">
               <h3>{{ a.label }}</h3>
-              <p>{{ a.line1 }}@if (a.city) {, {{ a.city }} }@if (a.postalCode) { {{ a.postalCode }} }</p>
+              <p>
+                {{ a.line1 }}
+                @if (a.city) {
+                  , {{ a.city }}
+                }
+                @if (a.postalCode) {
+                  {{ a.postalCode }}
+                }
+              </p>
             </ion-label>
             <ion-button slot="end" fill="clear" color="danger" (click)="remove(a)" aria-label="Delete address">
               <ion-icon slot="icon-only" name="trash-outline"></ion-icon>

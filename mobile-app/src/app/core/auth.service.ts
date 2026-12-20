@@ -13,21 +13,13 @@ interface Session {
   user: User;
 }
 
-const STORAGE_KEY = 'multimart.session';
+const STORAGE_KEY = 'clothingstore.session';
 
 export interface RegisterRequest {
   name: string;
   email: string;
   phone?: string;
   password: string;
-}
-
-export interface RegisterBusinessRequest extends RegisterRequest {
-  businessName: string;
-  description?: string;
-  businessCategoryId?: number | null;
-  businessPhone?: string;
-  businessAddress?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -45,8 +37,9 @@ export class AuthService {
     return this.session()?.accessToken ?? null;
   }
 
-  login(email: string, password: string): Observable<User> {
-    return this.http.post<AuthResponse>(`${API}/auth/login`, { email, password }).pipe(
+  /** `login` is the customer's email or the admin's username. */
+  login(login: string, password: string): Observable<User> {
+    return this.http.post<AuthResponse>(`${API}/auth/login`, { login, password }).pipe(
       tap((r) => this.save(r)),
       map((r) => r.user),
     );
@@ -54,13 +47,6 @@ export class AuthService {
 
   register(req: RegisterRequest): Observable<User> {
     return this.http.post<AuthResponse>(`${API}/auth/register`, req).pipe(
-      tap((r) => this.save(r)),
-      map((r) => r.user),
-    );
-  }
-
-  registerBusiness(req: RegisterBusinessRequest): Observable<User> {
-    return this.http.post<AuthResponse>(`${API}/auth/register-business`, req).pipe(
       tap((r) => this.save(r)),
       map((r) => r.user),
     );
@@ -78,7 +64,7 @@ export class AuthService {
     return this.refreshInFlight;
   }
 
-  /** Re-reads the profile (e.g. to see whether a pending business was approved). */
+  /** Re-reads the profile (e.g. to see whether the admin has approved this customer). */
   reloadUser(): Observable<User> {
     return this.http.get<User>(`${API}/auth/me`).pipe(tap((user) => this.updateUser(user)));
   }
