@@ -11,54 +11,65 @@ import { UiService } from '../core/ui.service';
   selector: 'app-login',
   imports: [FormsModule, RouterLink, ...IONIC],
   template: `
-    <ion-content class="ion-padding">
-      <div class="auth-wrap">
-        <div class="brand">
-          <ion-icon name="shirt-outline"></ion-icon>
+    <ion-content class="auth-page">
+      <div class="auth-layout">
+        <div class="auth-hero">
+          <div class="logo"><ion-icon name="shirt-outline"></ion-icon></div>
           <h1>{{ store.name() }}</h1>
           @if (store.description()) {
             <p>{{ store.description() }}</p>
           }
+          <div class="hero-perks">
+            <span><ion-icon name="shirt-outline"></ion-icon> Latest styles</span>
+            <span><ion-icon name="wallet-outline"></ion-icon> Cash on delivery</span>
+          </div>
         </div>
 
-        <form (ngSubmit)="submit()" #f="ngForm">
-          <ion-list lines="full" class="form-list">
-            <ion-item>
-              <ion-input
-                label="Email or username"
-                labelPlacement="stacked"
-                name="login"
-                autocomplete="username"
-                autocapitalize="off"
-                [(ngModel)]="login"
-                required
-              ></ion-input>
-            </ion-item>
-            <ion-item>
-              <ion-input
-                label="Password"
-                labelPlacement="stacked"
-                type="password"
-                name="password"
-                autocomplete="current-password"
-                [(ngModel)]="password"
-                required
-              >
-                <ion-input-password-toggle slot="end"></ion-input-password-toggle>
-              </ion-input>
-            </ion-item>
-          </ion-list>
-          <ion-button expand="block" type="submit" [disabled]="busy() || !f.valid">
-            @if (busy()) {
-              <ion-spinner name="crescent"></ion-spinner>
-            } @else {
-              Sign in
-            }
-          </ion-button>
-        </form>
+        <div class="auth-card">
+          <h2>Welcome back</h2>
+          <p class="sub">Sign in to your account</p>
 
-        <div class="links">
-          <ion-button fill="clear" routerLink="/register">New customer? Create an account</ion-button>
+          <form (ngSubmit)="submit()" #f="ngForm">
+            <ion-input
+              class="auth-input"
+              fill="outline"
+              label="Email or username"
+              labelPlacement="floating"
+              name="login"
+              autocomplete="username"
+              autocapitalize="off"
+              [(ngModel)]="login"
+              required
+            >
+              <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+            </ion-input>
+            <ion-input
+              class="auth-input"
+              fill="outline"
+              label="Password"
+              labelPlacement="floating"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              [(ngModel)]="password"
+              required
+            >
+              <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            </ion-input>
+            <ion-button expand="block" type="submit" class="auth-submit" [disabled]="busy() || !f.valid">
+              @if (busy()) {
+                <ion-spinner name="crescent"></ion-spinner>
+              } @else {
+                Sign in
+              }
+            </ion-button>
+          </form>
+
+          <div class="divider">
+            <span>New to {{ store.name() }}?</span>
+          </div>
+          <ion-button expand="block" fill="outline" routerLink="/register">Create an account</ion-button>
         </div>
       </div>
     </ion-content>

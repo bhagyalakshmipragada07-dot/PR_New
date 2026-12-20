@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="800" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fae8ff"/><stop offset="1" stop-color="#f5d0fe"/></linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".18"/></filter>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <circle cx="330" cy="70" r="90" fill="#fff" opacity=".18"/>
+  <circle cx="60" cy="360" r="70" fill="#fff" opacity=".12"/>
+  <ellipse cx="200" cy="372" rx="120" ry="10" fill="#000" opacity=".07"/>
+  <g filter="url(#sh)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M142 70 L258 70 L264 104 L326 342 L212 342 L200 166 L188 342 L74 342 L136 104 Z" fill="#831843"/>
+    <rect x="140" y="70" width="120" height="30" rx="4" fill="#9f1239"/>
+    <path d="M150 78 L150 94 M165 78 L165 94 M180 78 L180 94 M195 78 L195 94 M210 78 L210 94 M225 78 L225 94 M240 78 L240 94" stroke="#be123c" stroke-width="3"/>
+    <path d="M118 150 L96 336 M150 160 L140 338 M250 160 L260 338 M282 150 L304 336" stroke="#9f1239" stroke-width="3"/>
+    <rect x="136" y="100" width="160" height="242" fill="url(#sheen)"/>
+  </g>
+</svg>

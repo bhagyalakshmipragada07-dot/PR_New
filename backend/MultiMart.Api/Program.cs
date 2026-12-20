@@ -115,6 +115,7 @@ app.UseStaticFiles(new StaticFileOptions
     FileProvider = new PhysicalFileProvider(app.Services.GetRequiredService<ImageStorage>().Root),
     RequestPath = ImageStorage.RequestPath,
 });
+app.UseStaticFiles(); // wwwroot: built-in sample product pictures under /samples
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();

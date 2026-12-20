@@ -15,7 +15,7 @@ import { AdminService } from './admin.service';
   imports: [RouterLink, DatePipe, MoneyPipe, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary"><ion-title>Orders</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title>Orders</ion-title></ion-toolbar>
       <ion-toolbar>
         <ion-segment [scrollable]="true" [value]="filter()" (ionChange)="setFilter($event.detail.value)">
           @for (s of filters; track s) {

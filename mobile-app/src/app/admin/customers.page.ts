@@ -15,7 +15,7 @@ import { AdminService } from './admin.service';
   imports: [DatePipe, MoneyPipe, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary"><ion-title>Customers</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title>Customers</ion-title></ion-toolbar>
       <ion-toolbar>
         <ion-segment [value]="status()" (ionChange)="pick($event)">
           <ion-segment-button value="Pending"><ion-label>Waiting</ion-label></ion-segment-button>

@@ -21,7 +21,11 @@ public static class DbInitializer
             await db.Database.MigrateAsync();
 
         // The clothing store, its admin account and a sample catalogue are created on first start.
-        if (await db.Businesses.AnyAsync()) return;
+        if (await db.Businesses.AnyAsync())
+        {
+            await AddSamplePicturesAsync(db);
+            return;
+        }
 
         var username = config["Seed:StoreAdminUsername"];
         var email = config["Seed:StoreAdminEmail"];
@@ -100,7 +104,42 @@ public static class DbInitializer
                 "Cosy hoodie with a front pocket, soft on young skin."));
 
         await db.SaveChangesAsync();
+        await AddSamplePicturesAsync(db);
         logger.LogInformation("Added 10 sample clothing products.");
+    }
+
+    /// <summary>Built-in pictures (wwwroot/samples) for the sample clothes.</summary>
+    private static readonly Dictionary<string, string> SamplePictures = new()
+    {
+        ["Classic Cotton T-Shirt"] = "tshirt",
+        ["Linen Casual Shirt"] = "linen-shirt",
+        ["Slim Fit Denim Jeans"] = "jeans",
+        ["Cotton Chino Trousers"] = "chinos",
+        ["Floral Summer Dress"] = "floral-dress",
+        ["High-Waist Palazzo Pants"] = "palazzo",
+        ["Knit Winter Cardigan"] = "cardigan",
+        ["Block Print Cotton Kurta"] = "kurta",
+        ["Silk Blend Saree"] = "saree",
+        ["Kids Hooded Sweatshirt"] = "kids-hoodie",
+    };
+
+    /// <summary>Gives each sample product its picture if it has no pictures or videos yet (safe to run on every start).</summary>
+    private static async Task AddSamplePicturesAsync(AppDbContext db)
+    {
+        var names = SamplePictures.Keys.ToList();
+        var bare = await db.Products
+            .Where(p => names.Contains(p.Name) && !p.Images.Any())
+            .Select(p => new { p.Id, p.Name })
+            .ToListAsync();
+        if (bare.Count == 0) return;
+
+        db.ProductImages.AddRange(bare.Select(p => new ProductImage
+        {
+            ProductId = p.Id,
+            ImageUrl = $"/samples/{SamplePictures[p.Name]}.svg",
+            Type = MediaType.Image,
+        }));
+        await db.SaveChangesAsync();
     }
 
     /// <summary>Demo customers for local development only: one approved, one waiting for approval.</summary>

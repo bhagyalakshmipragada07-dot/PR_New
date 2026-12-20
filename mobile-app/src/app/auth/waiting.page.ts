@@ -16,19 +16,19 @@ import { UiService } from '../core/ui.service';
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <div class="auth-wrap empty">
+      <div class="status-card">
         @if (auth.user()?.approvalStatus === 'Rejected') {
-          <ion-icon name="close-circle-outline" color="danger"></ion-icon>
+          <div class="icon-ring"><ion-icon name="close-circle-outline" color="danger"></ion-icon></div>
           <h2>Account not approved</h2>
           <p>Sorry, the store admin did not approve this account. Please contact the store.</p>
         } @else {
-          <ion-icon name="time-outline" color="warning"></ion-icon>
-          <h2>Waiting for approval</h2>
+          <div class="icon-ring"><ion-icon name="time-outline" color="primary"></ion-icon></div>
+          <h2>Almost there!</h2>
           <p>
             Hi {{ auth.user()?.name }}, thanks for signing up! The store admin will review your account. Once it is
             approved you can browse and order our clothes.
           </p>
-          <ion-button (click)="check()" [disabled]="busy()">
+          <ion-button expand="block" (click)="check()" [disabled]="busy()">
             @if (busy()) {
               <ion-spinner name="crescent"></ion-spinner>
             } @else {

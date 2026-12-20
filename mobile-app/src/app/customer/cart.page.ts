@@ -14,7 +14,7 @@ import { CustomerService } from './customer.service';
   imports: [RouterLink, MoneyPipe, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary"><ion-title>Cart</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title>Cart</ion-title></ion-toolbar>
     </ion-header>
     <ion-content>
       <ion-refresher slot="fixed" (ionRefresh)="load($event)"

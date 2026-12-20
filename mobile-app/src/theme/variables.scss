@@ -1,2 +1,53 @@
-// For information on how to create your own theme, please refer to:
+// Theme for the clothing store: a berry/rose brand colour on warm neutrals.
 // https://ionicframework.com/docs/theming/
+
+:root {
+  --ion-font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif;
+
+  --ion-color-primary: #c2185b;
+  --ion-color-primary-rgb: 194, 24, 91;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #ab1550;
+  --ion-color-primary-tint: #c82f6b;
+
+  --ion-color-secondary: #3f2a56;
+  --ion-color-secondary-rgb: 63, 42, 86;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #37254c;
+  --ion-color-secondary-tint: #523f67;
+
+  --ion-color-success: #15803d;
+  --ion-color-success-rgb: 21, 128, 61;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #127136;
+  --ion-color-success-tint: #2c8d50;
+
+  --app-radius: 18px;
+  --app-shadow: 0 6px 24px rgba(63, 42, 86, 0.08);
+  --app-shadow-hover: 0 12px 32px rgba(63, 42, 86, 0.16);
+  --app-gradient: linear-gradient(135deg, #c2185b 0%, #7b1fa2 100%);
+  --app-soft: #fdf2f6;
+}
+
+// Warm off-white background in light mode only (dark mode keeps Ionic's dark palette).
+@media (prefers-color-scheme: light) {
+  :root {
+    --ion-background-color: #faf7f5;
+    --ion-background-color-rgb: 250, 247, 245;
+    --ion-card-background: #ffffff;
+    --ion-item-background: transparent;
+    --ion-toolbar-background: #faf7f5;
+    --ion-tab-bar-background: #ffffff;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --app-soft: #2a1d25;
+    --app-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    --app-shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}

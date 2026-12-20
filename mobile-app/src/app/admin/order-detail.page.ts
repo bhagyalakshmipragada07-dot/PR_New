@@ -14,7 +14,7 @@ import { AdminService } from './admin.service';
   imports: [DatePipe, MoneyPipe, WordsPipe, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar>
         <ion-buttons slot="start"><ion-back-button defaultHref="/admin/orders"></ion-back-button></ion-buttons>
         <ion-title>Order #{{ id() }}</ion-title>
       </ion-toolbar>

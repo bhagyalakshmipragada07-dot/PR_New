@@ -16,7 +16,7 @@ import { AdminService } from './admin.service';
   imports: [FormsModule, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar>
         <ion-buttons slot="start"><ion-back-button defaultHref="/admin/more"></ion-back-button></ion-buttons>
         <ion-title>App settings</ion-title>
       </ion-toolbar>

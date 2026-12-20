@@ -18,7 +18,7 @@ function isoDate(d: Date): string {
   imports: [FormsModule, DatePipe, MoneyPipe, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar>
         <ion-buttons slot="start"><ion-back-button defaultHref="/admin/more"></ion-back-button></ion-buttons>
         <ion-title>Sales report</ion-title>
       </ion-toolbar>

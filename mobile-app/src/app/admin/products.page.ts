@@ -14,7 +14,7 @@ import { AdminService } from './admin.service';
   imports: [RouterLink, MoneyPipe, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary"><ion-title>Products & Inventory</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title>Products & Inventory</ion-title></ion-toolbar>
       <ion-toolbar>
         <ion-searchbar placeholder="Search products" [debounce]="350" (ionInput)="onSearch($event)"></ion-searchbar>
       </ion-toolbar>

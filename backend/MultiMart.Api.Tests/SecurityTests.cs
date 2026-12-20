@@ -141,6 +141,8 @@ public class SecurityTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var admin = await factory.LoginAdminAsync();
         var productId = (await admin.GetJsonAsync("/api/admin/products"))[0].GetProperty("id").GetInt32();
         var url = $"/api/admin/products/{productId}/media";
+        var customer = await factory.LoginAsync(Demo.Customer);
+        var before = (await customer.GetJsonAsync($"/api/products/{productId}")).GetProperty("media").GetArrayLength();
 
         using var fake = new MultipartFormDataContent { { new ByteArrayContent("<script>alert(1)</script>"u8.ToArray()), "file", "evil.png" } };
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync(url, fake)).StatusCode);
@@ -159,8 +161,20 @@ public class SecurityTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.Created, videoUpload.StatusCode);
         Assert.Equal("Video", (await videoUpload.JsonAsync()).GetProperty("type").GetString());
 
-        var customer = await factory.LoginAsync(Demo.Customer);
         var detail = await customer.GetJsonAsync($"/api/products/{productId}");
-        Assert.Equal(2, detail.GetProperty("media").GetArrayLength());
+        Assert.Equal(before + 2, detail.GetProperty("media").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Sample_clothes_come_with_pictures()
+    {
+        var customer = await factory.LoginAsync(Demo.Customer);
+        var products = (await customer.GetJsonAsync("/api/products?pageSize=50")).GetProperty("items");
+        var withPictures = products.EnumerateArray().Where(p => p.GetProperty("imageUrl").GetString() is not null).ToList();
+        Assert.True(withPictures.Count >= 10);
+        var picture = withPictures[0].GetProperty("imageUrl").GetString()!;
+        var response = await factory.CreateClient().GetAsync(picture);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("image/svg+xml", response.Content.Headers.ContentType?.MediaType);
     }
 }

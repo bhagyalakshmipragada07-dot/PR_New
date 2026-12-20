@@ -13,7 +13,7 @@ import { CustomerService } from './customer.service';
   imports: [AccountComponent, AddressFormComponent, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary"><ion-title>Profile</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title>Profile</ion-title></ion-toolbar>
     </ion-header>
     <ion-content>
       <app-account></app-account>

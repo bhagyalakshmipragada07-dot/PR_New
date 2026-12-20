@@ -15,7 +15,7 @@ import { AdminService } from './admin.service';
   imports: [FormsModule, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar>
         <ion-buttons slot="start"><ion-back-button defaultHref="/admin/products"></ion-back-button></ion-buttons>
         <ion-title>{{ isNew() ? 'New product' : 'Edit product' }}</ion-title>
       </ion-toolbar>

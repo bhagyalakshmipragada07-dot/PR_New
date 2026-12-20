@@ -9,7 +9,7 @@ import { AccountComponent } from '../shared/account.component';
   imports: [RouterLink, AccountComponent, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary"><ion-title>More</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title>More</ion-title></ion-toolbar>
     </ion-header>
     <ion-content>
       <ion-list>

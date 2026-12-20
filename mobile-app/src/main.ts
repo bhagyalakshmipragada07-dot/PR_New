@@ -17,7 +17,8 @@ bootstrapApplication(AppComponent, {
   providers: [
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
-    provideIonicAngular(),
+    // One consistent (Material) look on Android, iPhone and desktop browsers.
+    provideIonicAngular({ mode: 'md' }),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
   ],
 });

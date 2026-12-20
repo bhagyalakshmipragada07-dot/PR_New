@@ -15,9 +15,9 @@ import { CustomerService } from './customer.service';
   imports: [MoneyPipe, DatePipe, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar>
         <ion-buttons slot="start"><ion-back-button defaultHref="/customer/home"></ion-back-button></ion-buttons>
-        <ion-title>{{ product()?.name ?? 'Product' }}</ion-title>
+        <ion-title>{{ product()?.categoryName ?? 'Product' }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content>
@@ -33,54 +33,103 @@ import { CustomerService } from './customer.service';
             <img [src]="img(null)" [alt]="p.name" />
           }
         </div>
+        @if (p.media.length > 1) {
+          <div class="gallery-count">Swipe to see {{ p.media.length }} pictures and videos</div>
+        }
 
-        <div class="ion-padding">
+        <div class="detail-sheet">
+          @if (p.brand) {
+            <p class="brand-name">{{ p.brand }}</p>
+          }
           <h1>{{ p.name }}</h1>
-          <p class="muted">
-            {{ p.brand ?? '' }}
-            @if (p.brand && p.categoryName) {
-              ·
-            }
-            {{ p.categoryName ?? '' }}
-          </p>
           <div class="price-lg">{{ p.price | money }}</div>
-          @if (p.rating) {
-            <p class="stars">
-              <ion-icon name="star"></ion-icon> {{ p.rating.toFixed(1) }} · {{ p.reviewCount }} review(s)
-            </p>
-          }
+
           <p>
-            @if (p.stock > 0) {
-              <ion-text color="success">In stock ({{ p.stock }})</ion-text>
+            @if (p.stock === 0) {
+              <span class="stock-line out"><ion-icon name="close-circle-outline"></ion-icon> Out of stock</span>
+            } @else if (p.stock <= 5) {
+              <span class="stock-line low"
+                ><ion-icon name="alert-circle-outline"></ion-icon> Only {{ p.stock }} left</span
+              >
             } @else {
-              <ion-text color="danger">Out of stock</ion-text>
+              <span class="stock-line"><ion-icon name="checkmark-circle-outline"></ion-icon> In stock</span>
+            }
+            @if (p.rating) {
+              <span class="stars ion-margin-start">
+                <ion-icon name="star"></ion-icon> {{ p.rating.toFixed(1) }} ({{ p.reviewCount }})
+              </span>
             }
           </p>
+
           @if (p.description) {
-            <p>{{ p.description }}</p>
+            <p class="description">{{ p.description }}</p>
           }
-          <ion-list lines="none" class="details">
-            @if (p.sizes) {
-              <ion-item
-                ><ion-label>Sizes</ion-label><ion-note slot="end">{{ p.sizes }}</ion-note></ion-item
-              >
-            }
-            @if (p.colors) {
-              <ion-item
-                ><ion-label>Colours</ion-label><ion-note slot="end">{{ p.colors }}</ion-note></ion-item
-              >
-            }
-            @if (p.material) {
-              <ion-item
-                ><ion-label>Material</ion-label><ion-note slot="end">{{ p.material }}</ion-note></ion-item
-              >
+
+          @if (p.sizes) {
+            <div class="spec">
+              <h4>Available sizes</h4>
+              <div class="pill-row">
+                @for (s of split(p.sizes); track s) {
+                  <span class="pill">{{ s }}</span>
+                }
+              </div>
+            </div>
+          }
+          @if (p.colors) {
+            <div class="spec">
+              <h4>Colours</h4>
+              <div class="pill-row">
+                @for (c of split(p.colors); track c) {
+                  <span class="pill">{{ c }}</span>
+                }
+              </div>
+            </div>
+          }
+          @if (p.material) {
+            <div class="spec">
+              <h4>Material</h4>
+              <div class="pill-row">
+                <span class="pill">{{ p.material }}</span>
+              </div>
+            </div>
+          }
+
+          <h3 class="section-title" style="padding-left: 0">Reviews</h3>
+          <ion-list>
+            @for (r of p.reviews; track r.id) {
+              <ion-item lines="full">
+                <ion-label class="ion-text-wrap">
+                  <h3>
+                    {{ r.userName }}
+                    <span class="stars">
+                      @for (s of stars(r.rating); track $index) {
+                        <ion-icon name="star"></ion-icon>
+                      }
+                    </span>
+                  </h3>
+                  @if (r.comment) {
+                    <p>{{ r.comment }}</p>
+                  }
+                  <p class="muted">{{ r.createdAt | date: 'mediumDate' }}</p>
+                </ion-label>
+              </ion-item>
+            } @empty {
+              <p class="muted">No reviews yet. Buy it and be the first to review!</p>
             }
           </ion-list>
+        </div>
+      } @else {
+        <div class="center"><ion-spinner></ion-spinner></div>
+      }
+    </ion-content>
 
-          @if (p.stock > 0) {
+    @if (product(); as p) {
+      @if (p.stock > 0) {
+        <ion-footer>
+          <div class="buy-bar">
             <div class="qty">
               <ion-button
-                fill="outline"
+                fill="clear"
                 size="small"
                 (click)="changeQty(-1)"
                 [disabled]="qty() <= 1"
@@ -90,7 +139,7 @@ import { CustomerService } from './customer.service';
               </ion-button>
               <span>{{ qty() }}</span>
               <ion-button
-                fill="outline"
+                fill="clear"
                 size="small"
                 (click)="changeQty(1)"
                 [disabled]="qty() >= p.stock"
@@ -99,39 +148,13 @@ import { CustomerService } from './customer.service';
                 <ion-icon slot="icon-only" name="add-outline"></ion-icon>
               </ion-button>
             </div>
-            <ion-button expand="block" class="ion-margin-top" (click)="addToCart()" [disabled]="busy()">
-              <ion-icon name="cart-outline" slot="start"></ion-icon> Add to cart
+            <ion-button (click)="addToCart()" [disabled]="busy()">
+              <ion-icon name="cart-outline" slot="start"></ion-icon> Add to cart · {{ p.price * qty() | money }}
             </ion-button>
-          }
-        </div>
-
-        <ion-list>
-          <ion-list-header><ion-label>Reviews</ion-label></ion-list-header>
-          @for (r of p.reviews; track r.id) {
-            <ion-item>
-              <ion-label class="ion-text-wrap">
-                <h3>
-                  {{ r.userName }}
-                  <span class="stars">
-                    @for (s of stars(r.rating); track $index) {
-                      <ion-icon name="star"></ion-icon>
-                    }
-                  </span>
-                </h3>
-                @if (r.comment) {
-                  <p>{{ r.comment }}</p>
-                }
-                <p class="muted">{{ r.createdAt | date: 'mediumDate' }}</p>
-              </ion-label>
-            </ion-item>
-          } @empty {
-            <ion-item lines="none"><ion-label class="muted">No reviews yet.</ion-label></ion-item>
-          }
-        </ion-list>
-      } @else {
-        <div class="center"><ion-spinner></ion-spinner></div>
+          </div>
+        </ion-footer>
       }
-    </ion-content>
+    }
   `,
 })
 export class ProductPage implements OnInit {
@@ -149,6 +172,14 @@ export class ProductPage implements OnInit {
     this.customer
       .product(Number(this.id()))
       .subscribe({ next: (p) => this.product.set(p), error: (e) => this.ui.error(e) });
+  }
+
+  /** "S, M, L" -> ["S", "M", "L"] */
+  split(value: string): string[] {
+    return value
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
   }
 
   stars(n: number): number[] {

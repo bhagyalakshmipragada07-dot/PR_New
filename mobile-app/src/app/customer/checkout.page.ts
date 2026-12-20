@@ -15,7 +15,7 @@ import { CustomerService } from './customer.service';
   imports: [FormsModule, MoneyPipe, AddressFormComponent, ...IONIC],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar>
         <ion-buttons slot="start"><ion-back-button defaultHref="/customer/cart"></ion-back-button></ion-buttons>
         <ion-title>Checkout</ion-title>
       </ion-toolbar>
