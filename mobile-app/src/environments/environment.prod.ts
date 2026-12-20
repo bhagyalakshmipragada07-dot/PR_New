@@ -1,6 +1,7 @@
 export const environment = {
   production: true,
-  // Phone on the same Wi-Fi as the PC running the API: use the PC's network address.
-  // Android emulator: 'http://10.0.2.2:5126/api'. Hosted API: its https address.
-  apiUrl: 'http://192.168.1.22:5126/api',
+  // Default server for the APK: the public link printed by backend/start-public.ps1.
+  // That link changes each time the script starts; users can change it in the app
+  // (sign-in screen > "Server address") without a new APK.
+  apiUrl: 'https://salary-affiliated-termination-reply.trycloudflare.com/api',
 };

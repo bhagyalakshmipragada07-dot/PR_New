@@ -63,12 +63,17 @@ npm start
 In development two demo customers are seeded (password `Demo@12345`):
 `customer@demo.multimart` (approved) and `pending@demo.multimart` (waiting for approval).
 
-### Android app (APK) on your phone – same Wi-Fi
+### Android app (APK) on your phone – from any network
 
-1. Start the API so other devices on the network can reach it:
-   `cd backend/MultiMart.Api; dotnet run --launch-profile lan` (allow it through Windows Firewall when asked).
-2. `apiUrl` in `mobile-app/src/environments/environment.prod.ts` must be this PC's Wi-Fi address
-   (`ipconfig` → IPv4 address), e.g. `http://192.168.1.22:5126/api`.
+1. Start the API and a free public HTTPS link to it (Cloudflare quick tunnel):
+   `powershell -ExecutionPolicy Bypass -File backend\start-public.ps1`.
+   It runs the API in Production mode with the database connection string and `Jwt:Key` from this PC's user-secrets,
+   and prints the public address (also copied to the clipboard). Keep the window open.
+2. The link changes every time the script starts. In the app, open **Server address** on the sign-in screen and
+   paste the new address; no new APK is needed. The address built into the APK is `apiUrl` in
+   `mobile-app/src/environments/environment.prod.ts`.
+   (Same Wi-Fi only, without a tunnel: `dotnet run --launch-profile lan` and use `http://<PC IPv4>:5126`. Some
+   Wi-Fi networks block devices from reaching each other; then use the tunnel.)
 3. Build the APK (needs Java 21 and the Android SDK; `JAVA_HOME` and `ANDROID_HOME` set):
 
    ```powershell
@@ -81,8 +86,8 @@ In development two demo customers are seeded (password `Demo@12345`):
    The APK is `mobile-app/android/app/build/outputs/apk/debug/app-debug.apk`.
 4. Copy it to the phone and open it (allow "Install unknown apps" for your file manager or browser).
 
-The phone must be on the same Wi-Fi and this PC must be on with the API running. For use anywhere, host the API on a
-server with HTTPS, put its address in `apiUrl`, and set `server.androidScheme` back to `https` / `cleartext: false`
+This PC must be on with `start-public.ps1` running. For a permanent address, host the API on a server with HTTPS,
+put its address in `apiUrl`, and set `server.androidScheme` back to `https` / `cleartext: false`
 in `capacitor.config.ts`.
 
 App icon and splash screen sources are in `mobile-app/assets`; regenerate with `npx @capacitor/assets generate --android`.

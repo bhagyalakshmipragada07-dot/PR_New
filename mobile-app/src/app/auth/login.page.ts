@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { API, normalizeServer, saveServer } from '../core/api';
 import { AuthService } from '../core/auth.service';
 import { IONIC } from '../core/ionic';
 import { StoreService } from '../core/store.service';
@@ -70,6 +71,10 @@ import { UiService } from '../core/ui.service';
             <span>New to {{ store.name() }}?</span>
           </div>
           <ion-button expand="block" fill="outline" routerLink="/register">Create an account</ion-button>
+
+          <ion-button fill="clear" size="small" color="medium" class="server-link" (click)="changeServer()">
+            <ion-icon name="settings-outline" slot="start"></ion-icon> Server address
+          </ion-button>
         </div>
       </div>
     </ion-content>
@@ -86,6 +91,35 @@ export class LoginPage {
 
   constructor() {
     this.store.reload();
+  }
+
+  /** Lets the user point the app at a different server (e.g. a new public link) without a new APK. */
+  async changeServer(): Promise<void> {
+    const value = await this.ui.prompt('Server address', {
+      label: 'https://example.trycloudflare.com',
+      value: API.replace(/\/api$/, ''),
+      message: 'Paste the address shown on the computer running the store. Leave empty to use the default.',
+    });
+    if (value === null) return;
+    if (value === '') {
+      saveServer(null);
+    } else {
+      const apiUrl = normalizeServer(value);
+      if (!apiUrl) {
+        void this.ui.toast('That does not look like a web address.');
+        return;
+      }
+      try {
+        const response = await fetch(`${apiUrl}/store`);
+        if (!response.ok) throw new Error(String(response.status));
+      } catch {
+        void this.ui.toast('Could not reach that server. Check the address and that the store is running.');
+        return;
+      }
+      saveServer(apiUrl);
+    }
+    this.auth.clear();
+    window.location.reload();
   }
 
   submit(): void {

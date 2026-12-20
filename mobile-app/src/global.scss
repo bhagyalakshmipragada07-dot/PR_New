@@ -216,9 +216,14 @@ ion-segment-button {
   font-size: 0.8rem;
   font-weight: 600;
 }
+.server-link {
+  display: block;
+  margin: 14px auto 0;
+}
 ion-input.auth-input.auth-input {
   --border-radius: 14px;
-  --border-color: var(--ion-color-light-shade);
+  /* Neutral grey that is visible in both light and dark mode. */
+  --border-color: rgba(128, 128, 128, 0.45);
   --highlight-color-focused: var(--ion-color-primary);
   --highlight-color-valid: var(--ion-color-primary);
   --highlight-color-invalid: var(--ion-color-primary);
@@ -230,8 +235,8 @@ ion-input.auth-input.auth-input {
 }
 /* An empty required field is not an error until the user submits: keep it neutral when not focused. */
 ion-input.auth-input.auth-input.ion-invalid.ion-touched:not(.has-focus) {
-  --highlight-color-invalid: var(--ion-color-light-shade);
-  --border-color: var(--ion-color-light-shade);
+  --highlight-color-invalid: rgba(128, 128, 128, 0.45);
+  --border-color: rgba(128, 128, 128, 0.45);
 }
 .auth-input.ion-invalid.ion-touched:not(.has-focus) .label-text-wrapper,
 .auth-input.ion-invalid.ion-touched:not(.has-focus) label {

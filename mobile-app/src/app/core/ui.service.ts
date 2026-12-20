@@ -53,7 +53,8 @@ export class UiService {
 /** Turns an API error (RFC 7807 problem details) into a readable message. */
 export function errorMessage(err: unknown): string {
   const http = err as HttpErrorResponse;
-  if (http?.status === 0) return 'Cannot reach the server. Check that the store API is running.';
+  if (http?.status === 0)
+    return 'Cannot reach the store server. Check your internet connection, or update "Server address" on the sign-in screen.';
   const body = http?.error as { detail?: string; title?: string; errors?: Record<string, string[]> } | null;
   if (body?.errors) {
     const first = Object.values(body.errors)[0]?.[0];
