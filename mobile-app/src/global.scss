@@ -839,3 +839,9 @@ ion-thumbnail {
 .hint {
   color: var(--ion-color-medium);
 }
+
+/* Small spinner inside a toolbar icon button. */
+.toolbar-spinner {
+  width: 22px;
+  height: 22px;
+}
