@@ -18,7 +18,8 @@ bootstrapApplication(AppComponent, {
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     // One consistent (Material) look on Android, iPhone and desktop browsers.
-    provideIonicAngular({ mode: 'md' }),
+    // No scroll assist: it made the page jump when a field was tapped.
+    provideIonicAngular({ mode: 'md', scrollAssist: false, scrollPadding: false }),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
   ],
 });
