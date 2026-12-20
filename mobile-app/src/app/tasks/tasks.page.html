@@ -1,0 +1,61 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>My Tasks</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="filter()" (ionChange)="setFilter($event.detail.value)">
+      <ion-segment-button value="all"><ion-label>All</ion-label></ion-segment-button>
+      <ion-segment-button value="active"><ion-label>Active</ion-label></ion-segment-button>
+      <ion-segment-button value="done"><ion-label>Done</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <form class="add-form" (ngSubmit)="addTask()">
+    <ion-item lines="none">
+      <ion-input
+        name="newTitle"
+        [(ngModel)]="newTitle"
+        placeholder="What needs to be done?"
+        aria-label="New task title"
+        [clearInput]="true"
+      ></ion-input>
+      <ion-button slot="end" type="submit" [disabled]="!newTitle.trim()" aria-label="Add task">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </form>
+
+  @if (loading()) {
+    <div class="center"><ion-spinner></ion-spinner></div>
+  } @else {
+    <ion-list>
+      @for (task of visibleTasks(); track task.id) {
+        <ion-item-sliding>
+          <ion-item>
+            <ion-checkbox
+              slot="start"
+              [checked]="task.isDone"
+              (ionChange)="toggle(task)"
+              [attr.aria-label]="'Mark ' + task.title + ' as done'"
+            ></ion-checkbox>
+            <ion-label [class.done]="task.isDone">{{ task.title }}</ion-label>
+          </ion-item>
+          <ion-item-options side="end">
+            <ion-item-option color="danger" (click)="remove(task)">
+              <ion-icon slot="icon-only" name="trash"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      } @empty {
+        <div class="center empty">No tasks here yet.</div>
+      }
+    </ion-list>
+    <ion-note class="summary">{{ remaining() }} task(s) remaining</ion-note>
+  }
+</ion-content>
