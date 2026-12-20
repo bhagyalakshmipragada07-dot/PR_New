@@ -63,17 +63,29 @@ npm start
 In development two demo customers are seeded (password `Demo@12345`):
 `customer@demo.multimart` (approved) and `pending@demo.multimart` (waiting for approval).
 
-### Android
+### Android app (APK) on your phone – same Wi-Fi
 
-```powershell
-cd mobile-app
-npm run build
-npx cap add android   # first time only
-npx cap sync android
-npx cap open android
-```
+1. Start the API so other devices on the network can reach it:
+   `cd backend/MultiMart.Api; dotnet run --launch-profile lan` (allow it through Windows Firewall when asked).
+2. `apiUrl` in `mobile-app/src/environments/environment.prod.ts` must be this PC's Wi-Fi address
+   (`ipconfig` → IPv4 address), e.g. `http://192.168.1.22:5126/api`.
+3. Build the APK (needs Java 21 and the Android SDK; `JAVA_HOME` and `ANDROID_HOME` set):
 
-For the emulator set `apiUrl` in `src/environments/environment.prod.ts` to `http://10.0.2.2:5126/api`; for a phone use your PC's LAN IP.
+   ```powershell
+   cd mobile-app
+   npm run build
+   npx cap sync android
+   cd android; .\gradlew.bat assembleDebug
+   ```
+
+   The APK is `mobile-app/android/app/build/outputs/apk/debug/app-debug.apk`.
+4. Copy it to the phone and open it (allow "Install unknown apps" for your file manager or browser).
+
+The phone must be on the same Wi-Fi and this PC must be on with the API running. For use anywhere, host the API on a
+server with HTTPS, put its address in `apiUrl`, and set `server.androidScheme` back to `https` / `cleartext: false`
+in `capacitor.config.ts`.
+
+App icon and splash screen sources are in `mobile-app/assets`; regenerate with `npx @capacitor/assets generate --android`.
 
 ## Tests
 
